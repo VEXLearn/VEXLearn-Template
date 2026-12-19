@@ -254,7 +254,14 @@ if (speed &gt; 6) {
         <h3>Activity 1: Configure the Robot</h3>
         <p>Hardware-path students update motor ports, directions, groups, sensor and piston ports, wheel diameter, and external gear ratio. Code-learning students create a hypothetical six-motor tank-drive configuration.</p>
 
-        <h3>Activity 2: Change Driver Preferences</h3>
+        <h3 id="deadband">Activity 2: Change Driver Preferences</h3>
+        <p>In <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/drive.cpp#L25-L71">the VEXLearn drive loop</a>, the left side adds the readings from Axis 3 and Axis 1. The right side subtracts Axis 1 from Axis 3. Each side gets a stop command if the absolute value of its result is less than 5. This range is called the <strong>deadband</strong>.</p>
+        <p><a href="https://youtube.com/shorts/rRkBUciMRDE">Watch the 34-second joystick example on YouTube</a> or try it on paper. Keep Axis 3 at 30. Try Axis 1 at 34, then 35. When is <code>abs(right) &lt; 5</code> true? What happens on the left?</p>
+        <details class="answer">
+          <summary>Check both sides</summary>
+          <p>At 34, the right result is 30 − 34 = −4. Its absolute value is 4, so the right motors get a stop command. At 35, the result is −5. The test uses less than, so exactly 5 gets through. The requested voltage is −5 × 0.12 = −0.60 V. That may be too little to move the wheels.</p>
+          <p>The left results are 64 and 65. Both are outside the deadband, so the left side gets a drive command both times.</p>
+        </details>
         <p>Modify at least two of the following: deadband, controller sensitivity, coast-to-brake timing, button mapping, or mechanism speed.</p>
 
         <h3>Activity 3: Add a Mechanism Toggle</h3>
