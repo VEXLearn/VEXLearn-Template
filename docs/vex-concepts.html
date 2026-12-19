@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Learn VEX V5 objects, ports, motors, threads, PID control, voltage control, and inertial heading.">
+  <meta name="description" content="Try a VEX V5 PID simulation and compare overshoot with final error. Learn how ports, motors, voltage and inertial heading work in a V5 C++ program.">
   <link rel="canonical" href="https://vexlearn.github.io/VEXLearn-Template/vex-concepts.html">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="VEX Concepts - VEXLearn">
-  <meta property="og:description" content="Core hardware and control concepts used in VEX V5 C++ programs.">
+  <meta property="og:title" content="VEX V5 concepts and interactive PID demo - VEXLearn">
+  <meta property="og:description" content="Both runs finish close to the target. Did either cross the tape? Try the simulation, then explore V5 motors, sensors and C++ control.">
   <meta property="og:url" content="https://vexlearn.github.io/VEXLearn-Template/vex-concepts.html">
   <meta property="og:image" content="https://vexlearn.github.io/VEXLearn-Template/images/vexlearn-logo.png">
-  <title>VEX Concepts - VEXLearn</title>
+  <title>VEX V5 concepts and interactive PID demo - VEXLearn</title>
   <link rel="icon" href="images/vexlearn-icon.png">
   <link rel="stylesheet" href="styles.css?v=7">
 </head>
@@ -255,17 +255,17 @@ thread screenThread2(ControllerRender);
             <tr>
               <td>P</td>
               <td>Proportional</td>
-              <td>Controls acceleration. Higher P = faster acceleration toward target.</td>
+              <td>Responds to the current error. The farther the robot is from the target, the stronger the correction.</td>
             </tr>
             <tr>
               <td>I</td>
               <td>Integral</td>
-              <td>Corrects accumulated error over time. Helps robot reach target when P+D alone fall short.</td>
+              <td>Adds up error over time. This can help when the robot consistently stops short.</td>
             </tr>
             <tr>
               <td>D</td>
               <td>Derivative</td>
-              <td>Controls deceleration. Higher D = smoother stop, less overshoot.</td>
+              <td>Responds to how fast the error changes. As the robot approaches a fixed target, this can reduce overshoot.</td>
             </tr>
           </tbody>
         </table>
@@ -318,22 +318,12 @@ if (distError * distErrorPrev < 0) {
 
       <!-- PID Visualizer -->
       <h3 id="pid-visualizer">Interactive PID Demo</h3>
-      <p>This simulation models a robot trying to reach a target position. The <strong>Y axis (Position)</strong> shows where the robot is at each moment, starting at 0 and aiming for <strong>1.0 (the target)</strong>. The <strong>X axis (Time)</strong> counts simulation steps, each representing a small fixed time interval.</p>
-      <p>The curve shows how position changes over time as the PID controller applies corrections:</p>
-      <ul>
-        <li><strong>Kp (Proportional):</strong> how hard the robot reacts to how far it is from the target. High Kp = fast response but more overshoot.</li>
-        <li><strong>Ki (Integral):</strong> corrects for accumulated error over time. Useful for eliminating small persistent offsets, but too much causes slow oscillation.</li>
-        <li><strong>Kd (Derivative):</strong> dampens the correction based on how fast the error is changing. Reduces overshoot and helps the robot settle smoothly.</li>
-      </ul>
-      <p>If the curve rises above 1.0 before settling, the robot has <strong>overshot</strong> the target. In a real robot this means it drove past the goal and had to slow down or back up slightly to correct. Adjust the sliders and click <strong>Animate</strong> to see a live run.</p>
-
-      <div class="callout warning">
-        <span class="callout-icon" aria-hidden="true">&#9432;</span>
-        <div class="callout-content">
-          <strong>Simulation vs. Real Robot</strong><br>
-          This demo uses a simplified physics model. It assumes constant friction, perfect motor response, and no mechanical noise. Your actual robot has gear slop, uneven floor surfaces, battery voltage drop, and sensor lag that this simulation cannot account for. Use these sliders to build intuition for how each gain affects behavior, then always <strong>tune your PID values on the physical robot</strong> before competition.
-        </div>
-      </div>
+      <p><strong>Which run crosses the tape?</strong> The robot starts at 0 and aims for 1.00. Imagine a strip of tape at 1.10, ten percent beyond the target. Allow three minutes.</p>
+      <ol>
+        <li>For run A, enter <strong>Kp 4, Ki 0, Kd 1</strong>. Write down the overshoot and final error.</li>
+        <li>For run B, change only <strong>Kd to 3</strong>. Which reading changes? Did either run cross the tape?</li>
+      </ol>
+      <p>Read time from left to right and position from bottom to top. The dashed line marks the target. The graph updates as you type. Select <strong>Animate</strong> to replay a run.</p>
 
       <div class="pid-visualizer">
         <div class="pid-controls">
@@ -363,6 +353,14 @@ if (distError * distErrorPrev < 0) {
         <p id="pid-status" class="sr-only" aria-live="polite"></p>
         <button class="pid-btn" id="pid-run" type="button">Animate</button>
       </div>
+      <details class="answer">
+        <summary>Compare the two readings</summary>
+        <p>Run A overshoots by <strong>20.0%</strong> and reaches about 1.200. Run B overshoots by <strong>4.4%</strong> and reaches about 1.044. Both final errors round to <strong>0.0%</strong>.</p>
+        <p><strong>Only A crosses the tape.</strong> Overshoot measures the farthest the robot went past its target. Final error tells you how far away it was at the last step. A robot can pass a line and come back.</p>
+        <p>As the robot approaches the target, the error shrinks. The derivative term opposes the motion. Increasing Kd in run B reduces the first peak.</p>
+        <p>Try <strong>Kd 2</strong>. A 10.0% overshoot would just touch the tape. What does the graph show?</p>
+      </details>
+      <p><strong>On a real V5 robot</strong> the battery, floor and drivetrain affect the result. These gains belong to the simulation. Tune your own robot using the <a href="curriculum.html#module-5">Module 5 trial log</a>.</p>
 
       <!-- Voltage vs. RPM -->
       <h2 id="volt-vs-rpm">Voltage Control vs. RPM Control</h2>
