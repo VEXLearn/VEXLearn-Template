@@ -52,6 +52,7 @@
         <li><a href="#module-7">Module 7: Capstone</a></li>
         <li><a href="#assessment">Assessment</a></li>
         <li><a href="#instructors">For Instructors</a></li>
+        <li class="toc-sub"><a href="#club-meeting">20-minute session</a></li>
       </ul>
     </aside>
 
@@ -63,7 +64,7 @@
 
       <p>Start with basic C++ in the VEXLearn template. Then configure the motors, change how the controller drives the robot, and write an autonomous routine. The last modules cover PID tuning and testing the same route across repeated runs.</p>
       <p>A school club can aim for one module per meeting. Allow extra meetings for Modules 5 through 7 if you are tuning or testing on a robot.</p>
-      <p>For a short first meeting, try <a href="turn.html">Where will the robot stop?</a> It takes about 10 minutes and works on paper before you install anything.</p>
+      <p>For a first meeting, try the <a href="turn.html">10-minute paper exercise</a> or run a <a href="#club-meeting">20-minute club session</a> with one shared screen. Neither needs a robot.</p>
 
       <h2>Intended Audience</h2>
       <ul>
@@ -447,6 +448,21 @@ move(50, 90, 6);</code></pre></div>
       <p><a class="worksheet-link" href="curriculum/post-assessment.pdf" download>Download post-course assessment</a></p>
 
       <h2 id="instructors">Instructor Guidance</h2>
+      <h3 id="club-meeting">20-minute club session</h3>
+      <p>Write <strong>90°</strong>, <strong>5</strong> and <strong>0.0%</strong> on the board. Give each pair a pencil and paper. Show the exercises on one screen and ask for predictions before opening the answers.</p>
+      <ol>
+        <li><strong><a href="turn.html">Trace the route</a> (10 minutes).</strong> One partner reads the five lines and the other points the pencil in the direction the robot faces. Where does it finish? Swap roles and change line 4 to reach C.</li>
+        <li><strong><a href="#deadband">Test the joystick</a> (4 minutes).</strong> Keep Axis 3 at 30. Try 34 and then 35 for Axis 1. Why does the right side get a different command?</li>
+        <li><strong><a href="vex-concepts.html#pid-visualizer">Compare two simulated runs</a> (4 minutes).</strong> Both finish with 0.0% on the display. Ask a volunteer to point to the part of the graph that shows whether the robot crossed the tape.</li>
+        <li><strong>Return to the board (2 minutes).</strong> Which number is a target, which is a cutoff and which is a rounded measurement? Ask each pair to explain one choice.</li>
+      </ol>
+      <details class="answer">
+        <summary>Check the three numbers</summary>
+        <p><strong>90°</strong> is the heading to face. In the original route the robot already faces right, so it goes on to B. <strong>5</strong> is the cutoff. The right side gets a stop command at −4 and a small reverse voltage request at −5. <strong>0.0%</strong> is the rounded final error. Run A crosses the tape at 1.10 and run B stays below it.</p>
+      </details>
+      <p>Coaches, <a href="https://github.com/VEXLearn/VEXLearn-Template/discussions/2">which line of the route needed explaining?</a> Replies on GitHub are public. Please leave out student details.</p>
+
+      <h3>Teaching the full course</h3>
       <div class="callout warning">
         <span class="callout-icon" aria-hidden="true">!</span>
         <div class="callout-content">
