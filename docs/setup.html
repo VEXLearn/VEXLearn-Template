@@ -56,7 +56,8 @@
       </div>
 
       <!-- VS Code -->
-      <p><a href="curriculum.html#setup-lab">Follow along in the course setup lab</a> to check your progress as you install the tools.</p>
+      <p><strong>Can’t install software on this computer?</strong> <a href="#tab-learning">Explore the six C++ files</a> or try a <a href="guides.html#practice">browser exercise</a>. You can read the code and check your answers online.</p>
+      <p>Ready to build the project? <a href="curriculum.html#setup-lab">Use the course setup checklist</a> as you install the tools.</p>
 
       <h2 id="vscode">Installing VS Code</h2>
 
@@ -95,7 +96,7 @@
         <li>In the search bar, type <code>vex</code>
           <img class="setup-img" src="images/vscode-extensions-vex.png?v=2" alt="Searching for VEX in the Extensions search bar">
         </li>
-        <li>Find <strong>VEX Robotics</strong> (by VEX Robotics) in the results and click <strong>Install</strong>
+        <li>Find <a href="https://marketplace.visualstudio.com/items?itemName=VEXRobotics.vexcode">VEX Robotics</a> by VEX Robotics in the results and click <strong>Install</strong>
           <img class="setup-img" src="images/vex-extension.png?v=2" alt="VEX Robotics extension in search results">
         </li>
         <li>Wait for the extension to finish installing</li>
@@ -125,7 +126,7 @@
           <div class="callout danger" style="margin-top:12px;">
             <span class="callout-icon" aria-hidden="true">&#9432;</span>
             <div class="callout-content">
-              <p>The folder you open <strong>must be named <code>VEXLearn Template</code></strong>. When you extract the ZIP, a parent folder may be created with <code>VEXLearn Template</code> inside it. Open the inner folder. If you open the outer parent folder, the VEX extension will not recognize the template.</p>
+              <p>Open the inner <strong><code>VEXLearn Template</code></strong> folder. Look for <code>src</code>, <code>include</code> and <code>makefile</code> together in the Explorer. If you only see another folder named <code>VEXLearn Template</code>, go one level deeper.</p>
             </div>
           </div>
         </li>
@@ -148,17 +149,21 @@
         <div class="callout success">
           <span class="callout-icon" aria-hidden="true">&#9432;</span>
           <div class="callout-content">
-            <p>If you just want to explore how the code works and learn from it, <strong>no extra setup is needed</strong> beyond installing the template. You're done!</p>
+            <p>Start in <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/main.cpp#L47-L51"><code>main.cpp</code> on GitHub</a> or in your editor. Find the call to <code>pre_auton()</code>. Which sensor does it calibrate before the match?</p>
+            <details class="answer">
+              <summary>Check the sensor</summary>
+              <p>The <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/main.cpp#L22-L25">first lines of <code>pre_auton()</code></a> call <code>Inertial.calibrate()</code> and wait for the inertial sensor to finish calibrating.</p>
+            </details>
           </div>
         </div>
-        <p>Browse the source files to understand how the template is structured:</p>
+        <p>Choose a file to read the annotated source on GitHub. The links open version 1.0.0.</p>
         <ul>
-          <li><code>src/main.cpp</code>: Entry point, thread setup, pre-auton calibration</li>
-          <li><code>src/drive.cpp</code>: Driver control and button mappings</li>
-          <li><code>src/movement.cpp</code>: PID-based move and turn functions</li>
-          <li><code>src/auto.cpp</code>: Autonomous functions</li>
-          <li><code>src/display.cpp</code>: Brain and controller screen rendering</li>
-          <li><code>src/robotConfig.cpp</code>: Motor, sensor, and piston objects</li>
+          <li><a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/main.cpp"><code>src/main.cpp</code></a> prepares the robot and starts each competition mode.</li>
+          <li><a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/drive.cpp"><code>src/drive.cpp</code></a> reads the joysticks and buttons during driver control.</li>
+          <li><a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp"><code>src/movement.cpp</code></a> defines the PID routines for moving and turning.</li>
+          <li><a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/auto.cpp"><code>src/auto.cpp</code></a> contains the example autonomous routes.</li>
+          <li><a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/display.cpp"><code>src/display.cpp</code></a> draws information on the Brain and controller screens.</li>
+          <li><a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/robotConfig.cpp"><code>src/robotConfig.cpp</code></a> sets the ports for motors, sensors and pistons.</li>
         </ul>
       </section>
 
