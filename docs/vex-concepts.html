@@ -12,7 +12,7 @@
   <meta property="og:image" content="https://vexlearn.github.io/VEXLearn-Template/images/vexlearn-logo.png">
   <title>VEX Concepts - VEXLearn</title>
   <link rel="icon" href="images/vexlearn-icon.png">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
   <div id="progress-bar" aria-hidden="true"></div>
@@ -405,7 +405,7 @@ Motor.spin(forward, 200, rpm);  // locks to 200 RPM</code></pre>
 
       <!-- Absolute Heading -->
       <h2 id="heading">Absolute Heading &amp; Inertial Sensor</h2>
-      <p>The inertial sensor tracks the robot's orientation in degrees (0-360). VEXLearn uses an <strong>absolute heading</strong> system: the sensor always reports the robot's current direction relative to where it started, not how much it has turned in total.</p>
+      <p>A <strong>heading</strong> tells you which way the robot faces. It increases clockwise from 0&deg; and wraps back to 0&deg; at a full turn. VEXLearn’s <code>turn()</code> uses an absolute heading. Calling <code>turn(90, 6)</code> twice gives the robot the same target both times.</p>
 
       <div class="table-container">
         <table>
@@ -413,7 +413,7 @@ Motor.spin(forward, 200, rpm);  // locks to 200 RPM</code></pre>
           <tbody>
             <tr>
               <td><code>Inertial.heading()</code></td>
-              <td>Current direction, always 0-360 degrees. Used in all VEXLearn movement functions.</td>
+              <td>Current direction, from 0&deg; up to but excluding 360&deg;. Used in VEXLearn’s movement functions.</td>
             </tr>
             <tr>
               <td><code>Inertial.rotation()</code></td>
@@ -426,7 +426,7 @@ Motor.spin(forward, 200, rpm);  // locks to 200 RPM</code></pre>
       <div class="callout info">
         <span class="callout-icon" aria-hidden="true">&#9432;</span>
         <div class="callout-content">
-          <p>Absolute heading is much easier for autonomous programming; you don't need to track the cumulative result of every previous turn. Just set a target heading and go.</p>
+          <p>In this template, <code>turn(0, 6)</code> points the robot toward 0&deg;. In <code>move(40, 0, 6)</code>, zero tells the robot to hold its current heading for 40 cm. <a href="turn.html">Try the route exercise</a> or check the <a href="https://api.vex.com/v5/home/cpp/Smart_Port_Devices/Inertial_Sensor.html">VEX inertial sensor reference</a>.</p>
         </div>
       </div>
 

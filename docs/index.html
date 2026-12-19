@@ -3,19 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Learn VEX V5 C++ with a documented teaching template, setup instructions, coding fundamentals, and PID guidance.">
+  <meta name="description" content="Learn VEX V5 programming with a free C++ template, an eight-module course and printable exercises. Start with a ten-minute route puzzle, no robot needed.">
   <link rel="canonical" href="https://vexlearn.github.io/VEXLearn-Template/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VEXLearn">
-  <meta property="og:title" content="VEXLearn - Learn VEX V5 C++">
-  <meta property="og:description" content="A beginner-focused VEX V5 C++ template and learning guide.">
+  <meta property="og:title" content="VEXLearn - VEX V5 programming in C++">
+  <meta property="og:description" content="Trace a robot’s route on paper, then learn how the C++ works. Free guides, worksheets and a commented tank-drive template.">
   <meta property="og:url" content="https://vexlearn.github.io/VEXLearn-Template/">
-  <meta property="og:image" content="https://vexlearn.github.io/VEXLearn-Template/images/vexlearn-logo.png">
-  <title>VEXLearn - Learn VEX V5 C++</title>
+  <meta property="og:image" content="https://vexlearn.github.io/VEXLearn-Template/images/turn-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="VEXLearn exercise showing a robot after a right turn and three possible destinations.">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>VEX V5 programming in C++ - Free lessons and template | VEXLearn</title>
   <link rel="icon" href="images/vexlearn-icon.png">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
-<body>
+<body class="start-page">
   <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="site-header">
     <nav class="nav-inner" aria-label="Main navigation">
@@ -34,37 +38,62 @@
 
   <main class="home-content" id="main-content" tabindex="-1">
     <div class="home-reading" id="overview">
-      <h1>Program a VEX&nbsp;V5 robot</h1>
-      <p class="home-intro">Learn C++ with a template for VEX V5 tank-drive robots. Read the controller code, write autonomous routes, and learn how to tune PID.</p>
+      <h1>VEX V5 programming in C++</h1>
+      <p class="home-intro">VEXLearn is a free guide for new robot programmers. Follow the comments in a tank-drive template to see how the controller, motors and inertial sensor work together.</p>
+
+      <section class="home-exercise" aria-labelledby="exercise-heading">
+        <div>
+          <h2 id="exercise-heading">Where will the robot stop?</h2>
+          <p>A robot makes a right turn. Then it runs the same command again.</p>
+          <p><code>turn(90, 6);</code></p>
+          <p>Does it turn a second time?</p>
+          <a href="turn.html">Try the 10-minute exercise</a>
+        </div>
+        <img src="images/turn-route.svg" width="340" height="284" alt="A robot facing right with three possible destinations, A, B and C.">
+      </section>
 
       <section class="home-paths" id="quick-start" aria-labelledby="path-heading">
-        <h2 id="path-heading">Do I need a robot?</h2>
-        <p>You can do the code-reading path with just a computer.</p>
+        <h2 id="path-heading">Getting started</h2>
         <ul class="home-choices">
           <li>
-            <a href="curriculum.html#module-0">Start Foundations</a>
-            <p>Open the template and trace your first C++ function.</p>
+            <a href="curriculum.html">Take the Foundations course</a>
+            <p>Eight modules, from your first C++ function to testing an autonomous route. You can follow the code-reading path without a robot.</p>
           </li>
           <li>
-            <a href="curriculum.html#setup-lab">Set up my VEX V5</a>
-            <p>Install the tools and configure your tank-drive robot.</p>
+            <a href="curriculum.html#setup-lab">Set up a V5 robot</a>
+            <p>Install the official VEX extension for VS Code and configure the template for your drivetrain.</p>
           </li>
         </ul>
       </section>
     </div>
 
-    <section class="home-resources" id="sections" aria-labelledby="resources-heading">
-      <h2 id="resources-heading">Course materials</h2>
+    <aside class="home-resources" id="sections" aria-label="Resources">
+      <h2 id="resources-heading">Downloads</h2>
       <ul class="resource-links">
         <li><a href="https://github.com/VEXLearn/VEXLearn-Template/releases/download/V1.0.0/VEXLearn.Template.V1.0.0.zip">Template ZIP</a> <span>v1.0.0</span></li>
         <li><a href="https://github.com/VEXLearn/VEXLearn-Template/releases/download/V1.0.0/VEXLearn.Guide.V3.2.pdf">Guide PDF</a> <span>v3.2</span></li>
-        <li><a href="guides.html">Browse guides</a></li>
       </ul>
-    </section>
+      <h2>Programming guides</h2>
+      <ul class="resource-links">
+        <li><a href="cpp.html">C++ fundamentals</a></li>
+        <li><a href="vex-concepts.html#ports">Ports and motors</a></li>
+        <li><a href="tips.html#autonomous">Autonomous routines</a></li>
+        <li><a href="vex-concepts.html#pid-visualizer">Interactive PID demo</a></li>
+        <li><a href="guides.html#practice">Practice exercises</a></li>
+      </ul>
+      <h2>For coaches</h2>
+      <ul class="resource-links">
+        <li><a href="turn.html#coaches">First meeting activity</a></li>
+        <li><a href="curriculum.html#instructors">Instructor guide</a></li>
+        <li><a href="curriculum/module-4-route-planner.pdf">Route planner (PDF)</a></li>
+        <li><a href="curriculum/module-6-reliability-log.pdf">Test log (PDF)</a></li>
+        <li><a href="https://github.com/VEXLearn/VEXLearn-Template/discussions">Teaching discussions</a></li>
+      </ul>
+    </aside>
 
     <section class="home-about" id="about" aria-labelledby="about-heading">
       <h2 id="about-heading">About VEXLearn</h2>
-      <p>The examples come from VEX competition experience. To build and download the template to a robot, use the official VEX extension for VS Code.</p>
+      <p>Eric Lee created VEXLearn from his experience programming VEX competition robots. This independent teaching project uses the V5 platform. The template requires a tank drive and an inertial sensor.</p>
     </section>
   </main>
   <script src="script.js?v=4" defer></script>

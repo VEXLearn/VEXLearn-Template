@@ -14,32 +14,31 @@
 }
 
 :root {
-  --bg-primary:        #fcfbf8;
-  --bg-secondary:      #f5f2ee;
+  --bg-primary:        #fff;
+  --bg-secondary:      #f3f6f8;
   --bg-card:           #fff;
   --bg-hover:          #efeee9;
-  --bg-glass:          #fff;
 
   --accent-yellow:     #f59e0b;
   --accent-yellow-light: #765013;
   --accent-red:        #aa283a;
   --accent-green:      #21694a;
-  --accent-blue:       #23517c;
+  --accent-blue:       #14558c;
 
   --text-primary:      #222628;
   --text-secondary:    #41494e;
   --text-muted:        #555e63;
 
-  --border:            #e2e1db;
-  --border-light:      #bbbdb8;
-  --border-solid:      #ddded8;
+  --border:            #c4ced6;
+  --border-light:      #a4b4c1;
+  --border-solid:      #d2dce3;
 
-  --code-bg:           #f1f2ef;
+  --code-bg:           #f1f4f7;
   --font-mono:         ui-monospace, Consolas, monospace;
 
   --sidebar-width:     238px;
   --header-height:     56px;
-  --radius:            5px;
+  --radius:            3px;
 
   --shadow-lg:  0 4px 16px rgba(32, 25, 39, 0.12);
 
@@ -82,7 +81,8 @@ body {
   position: fixed;
   top: 0; left: 0; right: 0;
   height: var(--header-height);
-  background: var(--bg-glass);
+  background: linear-gradient(#fff, #edf2f6);
+  border-top: 4px solid #1c4362;
   border-bottom: 1px solid var(--border);
   z-index: 200;
   display: flex;
@@ -102,7 +102,8 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--text-primary);
+  color: #193b56;
+  font-size: 1.25rem;
   font-weight: 700;
   text-decoration: none;
   flex-shrink: 0;
@@ -138,10 +139,10 @@ body {
   display: flex;
   align-items: center;
   padding: 0 12px;
-  color: var(--text-secondary);
+  color: #254e70;
   text-decoration: none;
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-size: 0.95rem;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -182,7 +183,7 @@ body {
 .nav-hamburger,
 .nav-github {
   align-self: center;
-  min-height: 40px;
+  min-height: 34px;
   padding-inline: 10px;
   border: 1px solid var(--border-light);
   border-radius: var(--radius);
@@ -916,39 +917,82 @@ tbody td {
 }
 
 /* Start page */
-.home-content {
-  display: grid;
-  grid-template-columns: minmax(0, 620px) minmax(180px, 1fr);
-  align-items: start;
-  gap: 30px clamp(28px, 6vw, 76px);
+.start-page, .worksheet { background: #edf1f4; }
+.start-page .nav-inner, .worksheet .nav-inner,
+.home-content, .lesson {
   max-width: 1024px;
-  margin: var(--header-height) auto 0;
-  padding: 42px 28px 48px;
+  margin-inline: auto;
+  padding-inline: 28px;
+}
+
+.home-content, .lesson {
+  margin-top: var(--header-height);
+  padding-block: 32px 44px;
+  min-height: calc(100vh - var(--header-height));
+  border-inline: 1px solid var(--border-solid);
+  background: white;
   overflow-wrap: anywhere;
 }
 
-.home-reading h1 { font-size: clamp(1.95rem, 4.5vw, 2.35rem); text-wrap: balance; }
-.home-intro { max-width: 58ch; color: var(--text-secondary); }
+.home-content h1, .lesson h1 {
+  font: bold clamp(1.65rem, 4vw, 2rem)/1.2 'Trebuchet MS', sans-serif;
+  color: #193b56;
+  margin-bottom: 12px;
+}
 
-.home-paths { margin-top: 28px; }
+.home-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(204px, 25%);
+  align-items: start;
+  align-content: start;
+  gap: 24px clamp(24px, 4vw, 48px);
+}
 
-.home-paths h2, .home-about h2, .home-resources h2 {
-  margin: 0 0 6px;
+.home-content p, .lesson p { line-height: 1.55; }
+.home-intro { max-width: 72ch; }
+
+.home-exercise {
+  display: grid;
+  grid-template-columns: 1fr 42%;
+  align-items: center;
+  gap: 16px;
+  border-block: 1px solid var(--border);
+  padding-block: 18px;
+  margin: 20px 0;
+}
+
+.home-exercise img, .route img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+}
+
+.home-exercise p { margin-bottom: 9px; }
+.home-exercise a { font-weight: 700; }
+
+.home-content h2, .lesson h2 {
+  margin: 0 0 8px;
   padding: 0;
   border: 0;
+  color: #193b56;
   font-size: 1.25rem;
 }
 
 .home-choices { list-style: none; padding: 0; margin: 0; }
-.home-choices li { border-top: 1px solid var(--border-solid); padding: 12px 0; margin: 0; }
-.home-choices li:last-child { border-bottom: 1px solid var(--border-solid); }
+.home-choices li { margin: 0 0 10px; }
+.home-choices li:last-child { margin-bottom: 0; }
 .home-choices a { font-weight: 700; }
 .home-choices p, .guide-list p { margin: 2px 0 0; color: var(--text-secondary); }
 
 .home-resources { border-left: 1px solid var(--border-solid); padding-left: 20px; }
 .home-resources .resource-links { display: block; margin: 0; }
+.home-resources h2 { border-bottom: 1px solid var(--border); padding-bottom: 4px; font-size: 1.12rem; }
+.home-resources ul + h2 { margin-top: 24px; }
+.home-resources li { margin-bottom: 4px; font-size: 1rem; }
 .home-resources li:last-child { margin-bottom: 0; }
-.home-about p { max-width: 63ch; color: var(--text-secondary); margin-bottom: 0; }
+.home-about { grid-column: 1 / -1; border-top: 1px solid var(--border); padding-top: 18px; }
+.home-about p { max-width: 86ch; color: var(--text-secondary); margin-bottom: 0; }
 
 .resource-links {
   display: flex;
@@ -959,6 +1003,37 @@ tbody td {
 }
 
 .resource-links span { margin-left: 3px; color: var(--text-muted); font-size: 0.85rem; }
+
+/* Route worksheet */
+.lesson-index, .lesson-tools, .route figcaption { color: var(--text-muted); font-size: 0.94rem; }
+.lesson-intro { font-size: 1.15rem; }
+.lesson h2 { margin-top: 24px; }
+.lesson p { max-width: 80ch; margin-bottom: 8px; }
+.lesson code { white-space: nowrap; }
+.route {
+  display: grid;
+  grid-template-columns: 1fr minmax(260px, 340px);
+  gap: 28px;
+  align-items: center;
+  border-block: 1px solid var(--border);
+  margin: 18px 0;
+  padding: 18px 0;
+}
+.route h2 { margin-top: 0; }
+.route figure { text-align: center; }
+.route figcaption { margin-top: 4px; }
+.program {
+  padding: 8px 0 8px 42px;
+  margin: 12px 0;
+  background: var(--code-bg);
+  border: 1px solid var(--border-solid);
+}
+.program li { margin: 0; padding-left: 10px; border-left: 1px solid var(--border); }
+.program li::marker { color: var(--text-muted); font-size: 0.86rem; font-weight: 400; }
+.lesson .answer { margin: 0; padding: 0; border: 0; }
+.lesson .answer[open] p { border-left: 3px solid #6991af; padding-left: 14px; }
+#coaches { border-top: 1px solid var(--border); margin-top: 28px; }
+.print-source { display: none; }
 
 /* Exercises and follow-along steps */
 .guide-list { list-style: none; padding: 0; }
@@ -1010,10 +1085,32 @@ tbody td {
 .answer summary { color: var(--accent-blue); font-weight: 700; padding: 4px 0; cursor: pointer; }
 .answer p { margin: 8px 0 4px; }
 
-@media (max-width: 680px) {
-  .home-content { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 26px 16px 40px; }
+@media screen and (max-width: 760px) {
+  .start-page .nav-inner, .worksheet .nav-inner { padding-inline: 12px; }
+  .home-content, .lesson { padding: 24px 16px 40px; border: 0; }
+  .home-content, .route { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .route figure { max-width: 340px; margin-inline: auto; }
   .home-resources { border-left: 0; padding-left: 0; }
   .course-steps > li { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media screen and (max-width: 520px) {
+  .home-exercise { grid-template-columns: minmax(0, 1fr); }
+  .home-exercise img { max-width: 270px; margin-inline: auto; }
+}
+
+@media print {
+  .worksheet .site-header, .lesson-index, .lesson-tools, .lesson .answer, #coaches { display: none; }
+  .worksheet { background: #fff; font-size: 11pt; }
+  .lesson { margin: 0; min-height: 0; border: 0; padding: 0; }
+  .lesson h1 { font-size: 19pt; }
+  .lesson h2 { font-size: 13pt; margin-top: 12pt; }
+  .lesson p { line-height: 1.35; max-width: none; }
+  .route { grid-template-columns: 1fr 42%; gap: 14pt; margin: 10pt 0; padding: 8pt 0; }
+  .route h2 { margin-top: 0; }
+  .program { padding-block: 3pt; margin: 5pt 0; }
+  .lesson > h2 + p { padding-bottom: 32pt; border-bottom: 1px solid #96a5af; }
+  .lesson .print-source { display: block; margin-top: 16pt; font-size: 9pt; }
 }
 
 /* Screen-reader-only text remains available to assistive technology. */

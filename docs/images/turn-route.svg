@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="284" viewBox="0 0 340 284">
+  <title>VEXLearn route after three lines</title>
+  <desc>From Start, go up 40 cm, turn right and go 40 cm. The robot faces right. A is above the robot, B is to its right and C is below it.</desc>
+  <defs>
+    <pattern id="grid" width="26" height="26" x="14" y="6" patternUnits="userSpaceOnUse">
+      <path d="M26 0H0V26" fill="none" stroke="#c4d2dc"/>
+    </pattern>
+    <g id="wheel" fill="#233848">
+      <rect width="15" height="7" rx="2"/>
+      <path d="M4 1v5m4-5v5m4-5v5" stroke="#91a5b3"/>
+    </g>
+  </defs>
+  <rect width="340" height="284" fill="#fcfdff"/>
+  <rect width="340" height="284" fill="url(#grid)"/>
+  <g font-family="Arial, sans-serif" font-size="14" text-anchor="middle" fill="#1c3d58">
+    <path d="M66 240V136H170" fill="none" stroke="#184d7a" stroke-width="4"/>
+    <path d="M59 178l7-15 7 15zM112 129l15 7-15 7z" fill="#184d7a"/>
+    <text x="36" y="196">40 cm</text>
+    <text x="110" y="118">40 cm</text>
+    <path d="M66 229l10 19-10-4-10 4z" fill="white" stroke="#184d7a" stroke-width="2.5"/>
+    <text x="66" y="269" font-weight="bold">Start</text>
+    <path d="M170 49V223M192 136H257" stroke="#4d6373" stroke-width="2.5" stroke-dasharray="6 5"/>
+    <g fill="white" stroke="#233848" stroke-width="2">
+      <circle cx="170" cy="32" r="16"/>
+      <circle cx="274" cy="136" r="16"/>
+      <circle cx="170" cy="240" r="16"/>
+    </g>
+    <g font-weight="bold" font-size="18">
+      <text x="170" y="38">A</text>
+      <text x="274" y="142">B</text>
+      <text x="170" y="246">C</text>
+    </g>
+    <text x="205" y="37">0°</text>
+    <text x="312" y="141">90°</text>
+    <text x="211" y="245">180°</text>
+  </g>
+  <rect x="150" y="122" width="40" height="28" fill="#a7b9c4" stroke="#233848" stroke-width="2"/>
+  <use href="#wheel" x="151" y="117"/><use href="#wheel" x="174" y="117"/>
+  <use href="#wheel" x="151" y="148"/><use href="#wheel" x="174" y="148"/>
+  <path d="M156 128h14v16h-14z" fill="white" stroke="#233848" stroke-width="2"/>
+  <path d="M176 126l11 10-11 10z" fill="#a72332" stroke="#741b25"/>
+</svg>

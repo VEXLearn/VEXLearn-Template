@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Trace five lines of VEX V5 C++ and work out why two identical turns can make just one corner. A printable 10-minute activity with answers. No robot or installation needed.">
+  <link rel="canonical" href="https://vexlearn.github.io/VEXLearn-Template/turn.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="VEXLearn">
+  <meta property="og:title" content="Where will the robot stop? A VEX V5 C++ exercise">
+  <meta property="og:description" content="Two identical turn commands. How many corners? A ten-minute paper or browser activity for beginner programmers.">
+  <meta property="og:url" content="https://vexlearn.github.io/VEXLearn-Template/turn.html">
+  <meta property="og:image" content="https://vexlearn.github.io/VEXLearn-Template/images/turn-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A route diagram shows a robot facing right after a turn. What happens when it runs turn(90, 6) again?">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Where will the robot stop? A VEX V5 C++ exercise - VEXLearn</title>
+  <link rel="icon" href="images/vexlearn-icon.png">
+  <link rel="stylesheet" href="styles.css?v=7">
+</head>
+<body class="worksheet">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Main navigation">
+      <a class="nav-logo" href="index.html" aria-label="VEXLearn home">
+        <span class="site-mark"><img src="images/vexlearn-original.png" width="400" height="400" alt=""></span>
+        <span class="nav-brand">VEXLearn</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="curriculum.html">Course</a></li>
+        <li><a href="setup.html">Setup</a></li>
+        <li><a href="guides.html">Guides</a></li>
+      </ul>
+      <a class="nav-github" href="https://github.com/VEXLearn/VEXLearn-Template">GitHub</a>
+    </nav>
+  </header>
+
+  <main class="lesson" id="main-content" tabindex="-1">
+    <p class="lesson-index"><a href="guides.html#practice">Practice exercises</a> / VEX V5 C++ / Autonomous movement</p>
+    <h1>Where will the robot stop?</h1>
+    <p class="lesson-intro">The programmer wrote the same turn twice. Will the robot make two right turns?</p>
+    <p class="lesson-tools">Allow 10 minutes. No robot or installation needed. <a href="#coaches">Coach notes and printing</a></p>
+
+    <div class="route">
+      <div>
+        <h2>Read the program</h2>
+        <p>Start facing up the page at 0°. Assume each command reaches its target exactly.</p>
+        <ol class="program" aria-label="Five lines of VEXLearn C++">
+          <li><code>move(40, 0, 6);</code></li>
+          <li><code>turn(90, 6);</code></li>
+          <li><code>move(40, 0, 6);</code></li>
+          <li><code>turn(90, 6);</code></li>
+          <li><code>move(40, 0, 6);</code></li>
+        </ol>
+        <p>Each <code>move</code> here drives 40 cm straight ahead. The last number on each line limits the motors to 6 V.</p>
+        <p><strong>Clue.</strong> To decide how far to turn, the program subtracts the sensor’s current heading from the first number in <code>turn</code>.</p>
+      </div>
+      <figure>
+        <img src="images/turn-route.svg" width="340" height="284" alt="From Start the robot moves up 40 cm, turns right, then moves right 40 cm. It faces right. A is 40 cm above it, B is 40 cm to its right and C is 40 cm below it.">
+        <figcaption>After line 3, the robot faces right at 90°.</figcaption>
+      </figure>
+    </div>
+
+    <h2>1. Predict the last move</h2>
+    <p>Follow lines 4 and 5. Choose A, B or C and explain what the 90 means on line 4.</p>
+    <details class="answer">
+      <summary>Check your prediction</summary>
+      <p><strong>B.</strong> In VEXLearn, <code>turn(90, 6)</code> means “face 90°.” The robot already faces 90°, so the angle left to turn is 90° − 90° = 0°. Line 5 takes it another 40 cm to the right.</p>
+    </details>
+
+    <h2>2. Make a second right turn</h2>
+    <p>Change just the first number on line 4 so the robot finishes at C. Write the whole line.</p>
+    <details class="answer">
+      <summary>Check line 4</summary>
+      <p><strong><code>turn(180, 6);</code></strong> Facing right is 90°. A further quarter turn clockwise points down the page at 180°. Line 5 now takes the robot to C.</p>
+    </details>
+
+    <h2>3. What does zero mean?</h2>
+    <p>Try <code>turn(0, 6);</code> on line 4 instead. Where does the robot finish? Why did the zero in <code>move(40, 0, 6)</code> on line 3 let it keep going right?</p>
+    <details class="answer">
+      <summary>Compare the two zeros</summary>
+      <p><strong>A.</strong> The zero in <code>turn</code> targets 0°, pointing up. The middle zero in <code>move</code> tells this template to hold the direction the robot faces when that move begins. That was 90° on line 3 and is now 0° on line 5.</p>
+      <p>See how <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp#L102-L105">turn compares headings</a> and <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp#L148-L149">move chooses a heading</a> in the template.</p>
+    </details>
+
+    <section id="coaches">
+      <h2>Coach notes</h2>
+      <p>Use your browser’s Print command for a one-page student sheet. The answers stay off the printout even if you open them here.</p>
+      <p>Give pairs two minutes to trace the solid path. Spend four minutes comparing predictions and four on the changes. Ask one partner to point a pencil along each heading and the other to read the code. Swap roles after the first answer.</p>
+      <p>These functions belong to the VEXLearn template. Other libraries can use a different turning convention. This exercise traces the intended path on paper. A real robot can drift or time out.</p>
+      <p>Used this with a group? <a href="https://github.com/VEXLearn/VEXLearn-Template/discussions">Tell us which part needed explaining</a>. Replies are public. Please leave out student details.</p>
+      <p><strong>Next exercise</strong> &nbsp; <a href="curriculum.html#module-4">Plan your own route in Module 4</a> or <a href="vex-concepts.html#heading">read about the inertial sensor</a>.</p>
+    </section>
+    <p class="print-source">VEXLearn &nbsp; https://vexlearn.github.io/VEXLearn-Template/turn.html</p>
+  </main>
+</body>
+</html>

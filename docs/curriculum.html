@@ -12,7 +12,7 @@
   <meta property="og:image" content="https://vexlearn.github.io/VEXLearn-Template/images/vexlearn-logo.png">
   <title>Foundations Curriculum - VEXLearn</title>
   <link rel="icon" href="images/vexlearn-icon.png">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
   <div id="progress-bar" aria-hidden="true"></div>
@@ -63,6 +63,7 @@
 
       <p>Start with basic C++ in the VEXLearn template. Then configure the motors, change how the controller drives the robot, and write an autonomous routine. The last modules cover PID tuning and testing the same route across repeated runs.</p>
       <p>A school club can aim for one module per meeting. Allow extra meetings for Modules 5 through 7 if you are tuning or testing on a robot.</p>
+      <p>For a short first meeting, try <a href="turn.html">Where will the robot stop?</a> It takes about 10 minutes and works on paper before you install anything.</p>
 
       <h2>Intended Audience</h2>
       <ul>
@@ -280,7 +281,7 @@ move(50, 90, 6);</code></pre></div>
 
         <details class="answer">
           <summary>Check your route reading</summary>
-          <p>The first call moves 100 cm while holding 0&deg; with an 8 V limit. The turn targets 90&deg; with a 6 V limit. The last call moves 50 cm while holding 90&deg; with a 6 V limit.</p>
+          <p>The first call moves 100 cm while holding the heading at the start of the move, with an 8 V limit. The turn targets 90&deg; with a 6 V limit. The last call moves 50 cm targeting 90&deg; with a 6 V limit. <a href="turn.html">Compare zero in move() and turn()</a>.</p>
         </details>
 
         <h3>Activity 2: Plan a Route</h3>
