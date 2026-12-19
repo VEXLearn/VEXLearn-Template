@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sigue cinco líneas de C++ para VEX V5 y descubre por qué dos órdenes de giro pueden producir un solo giro. Actividad de 10 minutos en una hoja, con respuestas en línea.">
+  <link rel="canonical" href="https://vexlearn.github.io/VEXLearn-Template/turn-es.html">
+  <link rel="alternate" hreflang="en" href="https://vexlearn.github.io/VEXLearn-Template/turn.html">
+  <link rel="alternate" hreflang="es" href="https://vexlearn.github.io/VEXLearn-Template/turn-es.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="VEXLearn">
+  <meta property="og:title" content="¿Dónde se detendrá el robot? Un ejercicio de C++ para VEX V5">
+  <meta property="og:description" content="Elige A, B o C y cambia un solo número para que el robot llegue a otro punto. Solo necesitas lápiz y papel.">
+  <meta property="og:url" content="https://vexlearn.github.io/VEXLearn-Template/turn-es.html">
+  <meta property="og:image" content="https://vexlearn.github.io/VEXLearn-Template/images/vexlearn-logo.png">
+  <title>¿Dónde se detendrá el robot? C++ para VEX V5 - VEXLearn</title>
+  <link rel="icon" href="images/vexlearn-icon.png">
+  <link rel="stylesheet" href="styles.css?v=7">
+</head>
+<body class="worksheet">
+  <a class="skip-link" href="#main-content">Ir al contenido</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Navegación principal en inglés">
+      <a class="nav-logo" href="index.html" hreflang="en" aria-label="Inicio de VEXLearn">
+        <span class="site-mark"><img src="images/vexlearn-original.png" width="400" height="400" alt=""></span>
+        <span class="nav-brand">VEXLearn</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="curriculum.html" hreflang="en">Curso</a></li>
+        <li><a href="setup.html" hreflang="en">VS Code</a></li>
+        <li><a href="guides.html" hreflang="en">Guías</a></li>
+      </ul>
+      <a class="nav-github" href="https://github.com/VEXLearn/VEXLearn-Template">GitHub</a>
+    </nav>
+  </header>
+
+  <main class="lesson" id="main-content" tabindex="-1">
+    <p class="lesson-index"><a href="guides.html#practice" hreflang="en">Ejercicios en inglés</a> / VEX V5 C++ / Movimiento autónomo / <a href="turn.html" hreflang="en" lang="en">English</a></p>
+    <h1>¿Dónde se detendrá el robot?</h1>
+    <p class="lesson-intro">La misma orden de giro aparece dos veces. ¿Girará el robot dos veces a la derecha?</p>
+    <p class="lesson-tools">10 minutos. Sin robot ni instalación. <a href="#coaches">Cómo imprimir la hoja y usarla en clase</a></p>
+
+    <div class="route">
+      <div>
+        <h2>Lee el programa</h2>
+        <p>El robot parte de «<span lang="en">Start</span>» y apunta hacia arriba (0°). Supón que cada orden se cumple con exactitud.</p>
+        <ol class="program" aria-label="Cinco líneas de C++ de VEXLearn">
+          <li><code>move(40, 0, 6);</code></li>
+          <li><code>turn(90, 6);</code></li>
+          <li><code>move(40, 0, 6);</code></li>
+          <li><code>turn(90, 6);</code></li>
+          <li><code>move(40, 0, 6);</code></li>
+        </ol>
+        <p>Cada <code>move</code> avanza 40 cm en línea recta. El último número limita el voltaje de los motores a 6 V.</p>
+        <p><strong>Pista.</strong> Para calcular cuánto girar, el programa resta el rumbo que mide el sensor al primer número de <code>turn</code>.</p>
+      </div>
+      <figure>
+        <img src="images/turn-route.svg" width="340" height="284" alt="El robot avanza 40 cm hacia arriba, gira a la derecha y avanza otros 40 cm. Ahora mira a la derecha. A está 40 cm arriba del robot, B a su derecha y C debajo, a la misma distancia.">
+        <figcaption>Después de la línea 3, el robot mira a la derecha (90°).</figcaption>
+      </figure>
+    </div>
+
+    <h2>1. Predice el último movimiento</h2>
+    <p>Sigue las líneas 4 y 5. Elige A, B o C y explica qué significa el 90 en la línea 4.</p>
+    <details class="answer">
+      <summary>Comprueba tu predicción</summary>
+      <p><strong>B.</strong> En VEXLearn, <code>turn(90, 6)</code> significa «apunta a 90°». El robot ya mira a la derecha. Le quedan 90° − 90° = 0° por girar. En la línea 5 avanza otros 40 cm a la derecha.</p>
+    </details>
+
+    <h2>2. Haz que gire otra vez a la derecha</h2>
+    <p>Cambia solo el primer número de la línea 4 para que el robot llegue a C. Escribe la línea completa.</p>
+    <details class="answer">
+      <summary>Revisa la línea 4</summary>
+      <p><strong><code>turn(180, 6);</code></strong> El robot ya apunta a 90°. Un cuarto de vuelta más a la derecha lo deja mirando hacia abajo (180°). La línea 5 lo lleva a C.</p>
+    </details>
+
+    <h2>3. ¿Qué significa el cero?</h2>
+    <p>Prueba <code>turn(0, 6);</code> en la línea 4. ¿Dónde termina el robot? ¿Por qué el cero de <code>move(40, 0, 6)</code> en la línea 3 le permitió seguir hacia la derecha?</p>
+    <details class="answer">
+      <summary>Compara los dos ceros</summary>
+      <p><strong>A.</strong> El cero de <code>turn</code> indica el rumbo de 0°, hacia arriba. El cero de <code>move</code> indica que el robot debe mantener el rumbo que tiene al iniciar ese avance. En la línea 3 era de 90° y ahora, en la línea 5, es de 0°.</p>
+      <p>En el código de la plantilla puedes ver cómo <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp#L102-L105">turn compara los rumbos</a> y cómo <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp#L148-L149">move elige el rumbo</a>.</p>
+    </details>
+
+    <section id="coaches">
+      <h2>Para docentes y entrenadores</h2>
+      <p>Usa la opción Imprimir del navegador. La actividad cabe en una hoja. Las respuestas se quedan en pantalla aunque las hayas abierto antes de imprimir.</p>
+      <p>Si tienes una pantalla para el grupo, <a href="https://www.youtube.com/watch?v=LXXRoNZo8A8">muestra el recorrido en YouTube</a>. Haz una pausa en el segundo 22 y pide a cada pareja que elija A, B o C.</p>
+      <p>Dedica dos minutos a seguir la línea continua, cuatro a comparar predicciones y cuatro a probar los cambios. Una persona lee el código y la otra apunta con un lápiz hacia donde mira el robot. Después de la primera respuesta, intercambian los papeles.</p>
+      <p>Estas funciones son propias de la plantilla VEXLearn. Otras bibliotecas pueden interpretar los giros de otra forma. El dibujo muestra el recorrido ideal. Un robot real puede desviarse o agotar el tiempo de la maniobra.</p>
+      <p>Si usaste la hoja con un grupo, <a href="https://github.com/VEXLearn/VEXLearn-Template/discussions/2">¿qué línea necesitó más explicación?</a> Los comentarios en GitHub son públicos. Omite los datos del alumnado.</p>
+      <p><strong>Para seguir en inglés</strong> &nbsp; <a href="curriculum.html#module-4" hreflang="en">Diseña una ruta en el módulo 4</a> o <a href="vex-concepts.html#heading" hreflang="en">consulta la guía del sensor inercial</a>.</p>
+    </section>
+    <p class="print-source">
+      <img src="images/turn-url-es.png" width="82" height="82" style="vertical-align: middle" alt="">
+      <span style="display: inline-block; vertical-align: middle"><strong>Comprueba tus respuestas en VEXLearn</strong><br>https://vexlearn.github.io/VEXLearn-Template/turn-es.html</span>
+    </p>
+  </main>
+</body>
+</html>
