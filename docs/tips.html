@@ -39,7 +39,7 @@
       <div class="toc-title">Tips for Coders</div>
       <ul class="toc-list">
         <li><a href="#autonomous">Writing Autonomous Functions</a></li>
-        <li><a href="#templates">Rely on a Template</a></li>
+        <li><a href="#templates">Learn from a Template</a></li>
         <li><a href="#role">Your Role Not Being Valued</a></li>
         <li><a href="#notebook">Engineering Notebook &amp; Interviews</a></li>
         <li><a href="#practice">Practice exercise</a></li>
@@ -92,34 +92,28 @@
       <h3>Use a physical aligner</h3>
       <p>An aligner is a physical device that ensures your robot's starting position is nearly identical every run. Ask your builder to make one, or build one yourself. It is <strong>very important</strong> for consistent results.</p>
 
-      <div class="callout info">
-        <span class="callout-icon" aria-hidden="true">&#9432;</span>
-        <div class="callout-content">
-          <p>If you're writing <strong>code skills</strong> (longer distances), consider switching to <a href="https://github.com/JacksonAreaRobotics/JAR-Template" target="_blank" rel="noopener"><strong>JAR Template</strong></a> or <a href="https://github.com/LemLib/LemLib" target="_blank" rel="noopener"><strong>LemLib</strong></a>: they include odometry support which is essential for skills. VEXLearn is focused on teaching and simpler tasks.</p>
-        </div>
-      </div>
-
       <!-- Templates -->
-      <h2 id="templates">Rely on a Template</h2>
+      <h2 id="templates">Learn from a Template</h2>
       <p class="section-intro">
-        If you don't have the time to write your own custom VEX software, don't be afraid to use an existing template for competition.
+        Use VEXLearn to study one function at a time. Before you compete, can your team explain how it works and write a function of similar complexity?
       </p>
 
       <p>My mentor encouraged our three-person team to write our own software from scratch. Looking back, this was a mistake for a small team. Writing custom code requires extensive testing, debugging, and time, which is also time you need for autonomous tuning. I wasn't told about templates until very late in my second year.</p>
 
-      <p>These competition templates both support odometry.</p>
-      <ul class="guide-list">
-        <li><a href="https://github.com/JacksonAreaRobotics/JAR-Template" target="_blank" rel="noopener">JAR Template</a><p>Competition-focused template with built-in PID and odometry. Great for both 15s and skills autonomous.</p></li>
-        <li><a href="https://github.com/LemLib/LemLib" target="_blank" rel="noopener">LemLib</a><p>Feature-rich template with coordinate systems and odometry. Highly reliable for skills autonomous.</p></li>
-      </ul>
+      <p>For competition, read the <a href="https://kb.roboticseducation.org/hc/en-us/articles/41263941742359-Student-Centered-Policy">RECF Student-Centered Policy</a>. Students make the programming decisions and write their own routines. Use only publicly available outside libraries. Credit your sources in code comments and in your engineering notebook.</p>
 
-      <div class="callout success">
-        <span class="callout-icon" aria-hidden="true">&#9432;</span>
-        <div class="callout-content">
-          <p>Both templates only require you to set up your robot config and tune PID. They handle odometry and coordinate systems automatically, and are very reliable for competition use.</p>
-          <p>That said, a well-written custom software has a higher performance ceiling than any template.</p>
-        </div>
-      </div>
+      <p><strong>Try it with a teammate.</strong> Work through the <a href="curriculum.html#deadband">joystick exercise</a>, then close the example. On paper, write a test that sends a stop command when the absolute value of the input is less than 5. Try −4, −5 and −6. Change the cutoff to 6. Which result changes?</p>
+      <details class="answer">
+        <summary>Check the two cutoffs</summary>
+        <p>With a cutoff of 5, only −4 triggers a stop. With a cutoff of 6, both −4 and −5 trigger a stop. The absolute value of −6 equals the new cutoff, so it still gets a drive command.</p>
+      </details>
+
+      <h3>Studying odometry</h3>
+      <p>On a long skills route, you may want to estimate the robot’s position throughout the run. For each project below, find the sensors it reads and see how it uses those readings to track position.</p>
+      <ul class="guide-list">
+        <li><a href="https://github.com/JacksonAreaRobotics/JAR-Template" target="_blank" rel="noopener">JAR Template</a><p>A VEXcode library with PID and odometry.</p></li>
+        <li><a href="https://github.com/LemLib/LemLib" target="_blank" rel="noopener">LemLib</a><p>A PROS template with odometry and path following.</p></li>
+      </ul>
 
       <!-- Role -->
       <h2 id="role">Your Role Not Being Valued</h2>
@@ -136,12 +130,12 @@
       </p>
 
       <h3>Engineering Notebook</h3>
-      <p>Focus your notebook pages on:</p>
+      <p>The <a href="https://kb.roboticseducation.org/hc/en-us/articles/41248465147159-Engineering-Notebook-Basics">RECF notebook guide</a> explains how to document design decisions. For each change to your program, record what you tried and what you learned.</p>
       <ul>
         <li>The evolution of your software over the season</li>
         <li>How each version worked and <em>why</em> you wrote it that way</li>
         <li>The timeline of software changes</li>
-        <li>Photos of autonomous final positions (great for increasing page count)</li>
+        <li>Labeled photos showing where you expected the robot to stop, where it stopped and what you changed next</li>
       </ul>
       <div class="callout info">
         <span class="callout-icon" aria-hidden="true">&#9432;</span>
