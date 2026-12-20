@@ -1,0 +1,282 @@
+import { plan, poseAt } from './route.js';
+import { field, format } from './field.js';
+
+const get = id => document.getElementById(id);
+const source = get('source'), example = get('example'), heading = get('heading');
+const run = get('run'), step = get('step'), speed = get('speed');
+const ink = get('ink'), lines = get('lines'), status = get('status'), feedback = get('feedback');
+const examples = {
+  first: { source: source.defaultValue, goal: { x: 60, y: 60 }, task: get('challenge').textContent },
+  turns: {
+    source: 'move(40, 0, 6);\nturn(90, 6);\nmove(40, 0, 6);\nturn(90, 6);\nmove(40, 0, 6);',
+    task: 'Which way does the robot face after line 4? Change one heading to finish at (40, 0) cm.',
+    goal: { x: 40, y: 0 }
+  },
+  speed: {
+    source: 'int speed = 5;\nspeed += 2;\nif (speed > 6) {\n  speed = 6;\n}\nmove(60, 0, speed);',
+    task: 'Step through the assignments. What voltage limit reaches the move? Try starting at 3 instead.'
+  },
+  angle: {
+    source: 'move(100, 0, 8);\nturn(90, 6);\nmove(50, 90, 6);',
+    heading: 30,
+    task: 'Start at 30°. How far does turn(90, 6) rotate the robot? Compare the result with a 0° start.'
+  },
+  loop: {
+    source: 'int side = 60;\nfor (int i = 1; i <= 3; i++) {\n  move(side, 0, 6);\n  turn((90 * i) % 360, 6);\n}',
+    task: 'This loop draws three sides. Make it trace a complete square and face up at the start.'
+  },
+  reverse: {
+    source: 'move(70, 0, 6);\nPistons.set(true);\nwait(500, msec);\nmove(-35, 0, 6);\nPistons.set(false);',
+    goal: { x: 0, y: 20 },
+    task: 'Watch the front bar extend. Change the reverse distance to finish at (0, 20) cm.'
+  },
+  free: { source: '', task: 'Write a route of your own. Insert a command below the editor or start typing.' }
+};
+
+const defaults = 'The red arrow points forward. Up is 0° and right is 90°.';
+let steps = [], index = 0, elapsed = 0, frame = 0, lastTime = 0, draw;
+let current, goal;
+const drafts = new Map();
+
+function remember() {
+  const draft = { text: source.value, heading: heading.value };
+  drafts.set(current, draft);
+  try { sessionStorage.setItem('vex-ide.' + current, JSON.stringify(draft)); }
+  catch { get('draft-note').textContent = 'Browser storage unavailable. Save a copy before leaving this page.'; }
+}
+
+function openExample(name, restore = false) {
+  current = Object.hasOwn(examples, name) ? name : 'first';
+  const item = examples[current];
+  example.value = current;
+  let draft = drafts.get(current);
+  if (!draft) {
+    try { draft = JSON.parse(sessionStorage.getItem('vex-ide.' + current)); }
+    catch { draft = null; }
+  }
+  if (restore || typeof draft?.text !== 'string' || draft.text.length > 12000) draft = null;
+  source.value = draft?.text ?? item.source;
+  source.setSelectionRange(source.value.length, source.value.length);
+  source.scrollTop = source.scrollLeft = 0;
+  heading.value = draft?.heading ?? item.heading ?? 0;
+  get('challenge').textContent = item.task;
+  goal = item.goal;
+  renderSource();
+  reset();
+  if (restore) remember();
+}
+
+function syncScroll() {
+  ink.scrollTop = lines.scrollTop = source.scrollTop;
+  ink.scrollLeft = source.scrollLeft;
+}
+
+function renderSource() {
+  lines.replaceChildren();
+  ink.replaceChildren();
+  const text = source.value;
+  const count = text.split('\n').length;
+  for (let i = 1; i <= count; i++) {
+    const number = document.createElement('span');
+    number.textContent = i;
+    lines.append(number);
+  }
+  const color = /(?<comment>\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(?<word>\b(?:int|double|bool|void|true|false|for|if|else|while|msec|sec)\b)|(?<call>\b\w+(?=\s*\())|(?<number>\b\d+(?:\.\d*)?)/g;
+  let start = 0;
+  for (const match of text.matchAll(color)) {
+    const token = document.createElement('span');
+    token.className = Object.keys(match.groups).find(key => match.groups[key]);
+    token.textContent = match[0];
+    ink.append(text.slice(start, match.index), token);
+    start = match.index + match[0].length;
+  }
+  ink.append(text.slice(start) + '\n');
+  source.classList.add('colored');
+  syncScroll();
+}
+
+function mark(line, error = false) {
+  lines.querySelector('span[class]')?.removeAttribute('class');
+  source.setAttribute('aria-invalid', String(error));
+  status.classList.toggle('error', error);
+  if (line) {
+    const top = (line - 1) * 24 + parseFloat(getComputedStyle(source).paddingTop);
+    lines.children[line - 1].className = error ? 'mistake' : 'active';
+    if (top < source.scrollTop || top + 24 > source.scrollTop + source.clientHeight) {
+      source.scrollTop = Math.max(0, top - source.clientHeight / 2);
+    }
+    ink.style.setProperty('--mark-color', error ? '#fbe2e2' : '#fff2bf');
+    ink.style.setProperty('--mark', top - source.scrollTop + 'px');
+  } else ink.style.removeProperty('--mark');
+  syncScroll();
+}
+
+function controls() {
+  run.textContent = frame ? 'Pause' : steps.length && index < steps.length ? 'Resume' : 'Run';
+  run.setAttribute('aria-label', run.textContent);
+  run.disabled = step.disabled = get('reset').disabled = false;
+  get('count').textContent = steps.length ? '(' + index + ' / ' + steps.length + ')' : '';
+}
+
+function stop() {
+  cancelAnimationFrame(frame);
+  frame = 0;
+  lastTime = 0;
+  controls();
+}
+
+function reset() {
+  steps = [];
+  index = elapsed = 0;
+  stop();
+  mark(0);
+  get('trace').replaceChildren();
+  status.textContent = 'Ready. Press Run or use Step to read one statement at a time.';
+  get('watch').textContent = '';
+  feedback.classList.remove('hit');
+  feedback.textContent = defaults;
+  draw = field([], goal);
+  draw({ x: 0, y: 0, h: heading.validity.valid ? heading.valueAsNumber : 0 });
+}
+
+function prepare() {
+  if (index < steps.length) return true;
+  reset();
+  if (!heading.reportValidity()) return false;
+  try {
+    steps = plan(source.value, heading.valueAsNumber);
+    draw = field(steps, goal);
+    draw(steps[0].from);
+    if (matchMedia('(max-width: 780px)').matches && get('position').getBoundingClientRect().bottom > innerHeight) {
+      document.querySelector('.workspace').scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+    if (steps.some(s => s.distance && s.delta)) feedback.textContent = 'A steering move draws an illustrative arc. Turn first to make the path straight.';
+    return true;
+  } catch (error) {
+    if (!error.line) throw error;
+    mark(error.line, true);
+    status.textContent = 'Line ' + error.line + '. ' + error.message;
+    return false;
+  }
+}
+
+function describe(s) {
+  const { name, args, variables } = s;
+  if (name === 'turn') return 'Turn to ' + format(s.to.h) + '° (' + format(s.delta) + '° change)';
+  if (name === 'move') return 'Move ' + format(s.distance) + ' cm at a limit of ' + format(s.volts) + ' V';
+  if (name === 'wait') return 'Wait ' + format(args[0]) + ' ' + args[1];
+  if (name.includes('.set')) return name + '(' + Boolean(args[0]) + ')';
+  const value = variables.find(([key]) => key === name)[1];
+  return name + ' = ' + (typeof value === 'boolean' ? value : format(value));
+}
+
+function begin(s) {
+  mark(s.line);
+  status.textContent = 'Line ' + s.line + '. ' + describe(s) + '.';
+  get('watch').textContent = s.variables.map(([key, value]) =>
+    key + ' = ' + (typeof value === 'boolean' ? value : format(value))).join('   /   ');
+}
+
+function finish(s) {
+  draw(s.to, s, 1);
+  const row = get('trace').insertRow();
+  for (const value of [index + 1, s.line, describe(s), format(s.to.x), format(s.to.y), format(s.to.h) + '°']) {
+    row.insertCell().textContent = value;
+  }
+  index++;
+  elapsed = 0;
+  if (index >= steps.length) {
+    stop();
+    status.textContent = 'Finished. Line ' + s.line + '. ' + describe(s) + '.';
+    if (goal) {
+      const error = Math.hypot(s.to.x - goal.x, s.to.y - goal.y);
+      const hit = error < .01;
+      feedback.classList.toggle('hit', hit);
+      feedback.textContent = (hit ? 'On target.' : format(error) + ' cm from the marker.') +
+        (steps.some(a => a.distance && a.delta) ? ' This route uses an illustrative steering arc.' : '');
+    } else if (current === 'loop') {
+      feedback.textContent = Math.hypot(s.to.x, s.to.y) < .01 && s.to.h === 0 ?
+        'Back at the start facing up. Check the log for four equal sides and four right turns.' :
+        'Compare the final position and heading with (0, 0) and 0°.';
+    }
+  }
+  controls();
+}
+
+function play(now) {
+  const rate = Number(speed.value);
+  let remaining = rate ? (lastTime ? Math.min(100, now - lastTime) * rate : 0) : Infinity;
+  lastTime = now;
+  do {
+    const s = steps[index];
+    if (!elapsed) begin(s);
+    if (elapsed + remaining < s.duration) {
+      elapsed += remaining;
+      const t = elapsed / s.duration;
+      const fraction = t * t * (3 - 2 * t);
+      draw(poseAt(s, fraction), s, fraction);
+      break;
+    }
+    remaining -= s.duration - elapsed;
+    finish(s);
+  } while (index < steps.length && remaining > 0);
+  if (index < steps.length) frame = requestAnimationFrame(play);
+}
+
+run.addEventListener('click', () => {
+  if (frame) return stop();
+  if (!prepare()) return;
+  frame = requestAnimationFrame(play);
+  controls();
+});
+step.addEventListener('click', () => {
+  stop();
+  if (!prepare()) return;
+  begin(steps[index]);
+  finish(steps[index]);
+});
+get('reset').addEventListener('click', reset);
+get('restore').addEventListener('click', () => {
+  if (source.value !== examples[current].source && !confirm('Replace the code in this example with its original version?')) return;
+  openExample(current, true);
+});
+example.addEventListener('change', () => {
+  openExample(example.value);
+  history.replaceState(null, '', '?example=' + current);
+});
+source.addEventListener('input', () => { renderSource(); remember(); reset(); });
+source.addEventListener('scroll', () => {
+  const active = lines.querySelector('span[class]');
+  if (active) ink.style.setProperty('--mark', active.offsetTop - source.scrollTop + 'px');
+  syncScroll();
+});
+heading.addEventListener('input', () => { remember(); reset(); });
+source.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    run.click();
+  }
+});
+document.querySelectorAll('[data-code]').forEach(button => button.addEventListener('click', () => {
+  const end = source.value.indexOf('\n', source.selectionEnd);
+  const at = end < 0 ? source.value.length : end;
+  const before = source.value.slice(0, at);
+  const extra = (before && !before.endsWith('\n') ? '\n' : '') + button.dataset.code;
+  if (source.value.length + extra.length > source.maxLength) {
+    status.textContent = 'This example is full. Save a copy and shorten the route.';
+    return;
+  }
+  source.setRangeText(extra, at, at, 'end');
+  source.dispatchEvent(new Event('input'));
+  source.focus();
+  source.scrollTop = Math.max(0, source.value.slice(0, source.selectionEnd).split('\n').length * 24 + 12 - source.clientHeight);
+}));
+get('save').addEventListener('click', () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([source.value], { type: 'text/plain' }));
+  link.download = 'VEXLearn-' + current + '.cpp';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+});
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) speed.value = '0';
+openExample(new URL(location.href).searchParams.get('example'));

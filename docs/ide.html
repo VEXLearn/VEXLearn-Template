@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Run simple VEXLearn C++ routes in your browser. Edit a move, step through a loop and see the robot trace a path on a grid in centimeters.">
+  <link rel="canonical" href="https://vexlearn.github.io/VEXLearn-Template/ide.html">
+  <title>Robot IDE for VEX V5 C++ - VEXLearn</title>
+  <link rel="icon" href="images/vexlearn-icon.png">
+  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="ide.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Main navigation">
+      <a class="nav-logo" href="index.html" aria-label="VEXLearn home">
+        <img class="site-mark" src="images/vexlearn-icon.png" width="44" height="25" alt="">
+        <span class="nav-brand">VEXLearn</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="curriculum.html">Course</a></li>
+        <li><a href="ide.html">Robot IDE</a></li>
+        <li><a href="reader.html">Read PDF</a></li>
+        <li><a href="guides.html">Guides</a></li>
+        <li><a href="setup.html">Setup</a></li>
+      </ul>
+      <a class="nav-github" href="https://github.com/VEXLearn/VEXLearn-Template">GitHub</a>
+    </nav>
+  </header>
+  <main class="workbench" id="main-content" tabindex="-1">
+    <div class="ide-title">
+      <h1>Robot IDE</h1>
+      <label>Example
+        <select id="example">
+          <option value="first">First route</option>
+          <option value="turns">Two identical turns</option>
+          <option value="speed">A voltage limit</option>
+          <option value="angle">A 30° start</option>
+          <option value="loop">Drive a square</option>
+          <option value="reverse">Reverse and release</option>
+          <option value="free">Write your own route</option>
+        </select>
+      </label>
+      <a href="#commands">Command reference</a>
+    </div>
+    <p id="challenge">Run the route, then change one distance to reach the green marker at (60, 60) cm.</p>
+    <noscript><p>Enable JavaScript to run a route, or try the <a href="turn.html">paper exercise</a>.</p></noscript>
+
+    <div class="workspace">
+      <div class="ide-actions">
+        <button type="button" id="run" aria-keyshortcuts="Control+Enter Meta+Enter" disabled>Run</button>
+        <button type="button" id="step" disabled>Step</button>
+        <button type="button" id="reset" disabled>Reset robot</button>
+        <label>Start
+          <input id="heading" type="number" value="0" min="0" max="359.99" step="0.01" aria-label="Starting heading in degrees" required>°
+        </label>
+        <label>Speed
+          <select id="speed">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+            <option value="4">4×</option>
+            <option value="0">Instant</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="bench">
+        <section class="program-panel" aria-labelledby="editor-title">
+          <div class="pane-title">
+            <h2 id="editor-title">Route editor <span>VEXLearn C++</span></h2>
+            <button id="restore" type="button">Restore example</button>
+          </div>
+          <div class="code-area">
+            <div id="lines" aria-hidden="true"></div>
+            <div class="editor">
+              <pre id="ink" aria-hidden="true"></pre>
+              <textarea id="source" aria-label="Route code" aria-describedby="draft-note" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off" maxlength="12000">move(60, 0, 8);
+turn(90, 6);
+move(20, 90, 6);</textarea>
+            </div>
+          </div>
+          <div class="insert">
+            <span>Insert</span>
+            <button type="button" data-code="move(40, 0, 6);">move</button>
+            <button type="button" data-code="turn(90, 6);">turn</button>
+            <button type="button" data-code="wait(250, msec);">wait</button>
+            <button type="button" data-code="Pistons.set(true);">piston</button>
+            <button type="button" id="save">Save .cpp</button>
+          </div>
+          <div id="status" role="status">Ready. Press Run or use Step to read one statement at a time.</div>
+          <div id="watch" aria-label="Variable values"></div>
+        </section>
+
+        <section class="field-panel" aria-labelledby="field-title">
+          <div class="pane-title">
+            <h2 id="field-title">Robot view</h2>
+            <span id="grid-size"></span>
+          </div>
+          <svg id="field" role="img" aria-labelledby="field-title position" viewBox="0 0 560 370">
+            <defs>
+              <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path id="square" d="M40 0H0V40" fill="none" stroke="#c0d1db" stroke-width="1.5"/>
+              </pattern>
+              <pattern id="tire" width="10" height="5" patternUnits="userSpaceOnUse">
+                <rect width="10" height="5" fill="#243641"/>
+                <path d="M0 2H10" stroke="#657986" stroke-width="1.5"/>
+              </pattern>
+              <g id="wheel-pair" fill="url(#tire)" stroke="#172937" stroke-width="1.6">
+                <rect x="-23" y="-20" width="10" height="16" rx="2"/>
+                <rect x="-23" y="4" width="10" height="16" rx="2"/>
+              </g>
+            </defs>
+            <rect width="560" height="370" fill="#f9fcfe"/>
+            <rect width="560" height="370" fill="url(#grid)"/>
+            <g id="axes" stroke="#8ca8ba" stroke-width="1.5">
+              <line id="x-axis" x2="560"/>
+              <line id="y-axis" y2="370"/>
+            </g>
+            <g id="numbers" fill="#475f71" font-size="13" font-family="Consolas, monospace"></g>
+            <g id="goal" stroke="#1d754b" stroke-width="2.5" fill="none">
+              <circle r="15" fill="#d4efdc"/>
+              <circle r="8"/>
+              <path d="M-20 0H20M0 -20V20"/>
+            </g>
+            <path id="track" fill="none" stroke="#236aab" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+            <circle id="origin" r="5" fill="#fff" stroke="#1c527d" stroke-width="3"/>
+            <g id="robot">
+              <use href="#wheel-pair"/>
+              <use href="#wheel-pair" transform="scale(-1 1)"/>
+              <rect x="-14" y="-22" width="28" height="44" rx="2" fill="#c0d1db" stroke="#334857" stroke-width="2"/>
+              <path d="M-10 -20V20M10 -20V20" stroke="#607f91" stroke-width="3" stroke-dasharray="3 3"/>
+              <path id="arm" d="M-14 -22v-9H14v9" fill="none" stroke="#22713d" stroke-width="4" visibility="hidden"/>
+              <path id="arm2" d="M-14 22v9H14v-9" fill="none" stroke="#22713d" stroke-width="4" visibility="hidden"/>
+              <path d="M-11 -24L0 -33 11 -24Z" fill="#b02431" stroke="#79212b"/>
+              <rect x="-7" y="-10" width="14" height="21" rx="2" fill="#24465d"/>
+              <path d="M-4 -3L0 -7 4 -3M0 -6V5" fill="none" stroke="white" stroke-width="2"/>
+              <path d="M-10 17H10" stroke="#8d2933" stroke-width="3"/>
+            </g>
+          </svg>
+          <div id="position">X 0 cm / Y 0 cm / 0°</div>
+          <p id="feedback">The red arrow points forward. Up is 0° and right is 90°.</p>
+        </section>
+      </div>
+    </div>
+    <p id="draft-note">Ctrl+Enter runs the code. Edits stay in this tab. Save a copy before closing it.</p>
+    <details class="trace">
+      <summary>Execution log <span id="count"></span></summary>
+      <div class="table-container" tabindex="0">
+        <table>
+          <thead><tr><th>Step</th><th>Line</th><th>Statement</th><th>X (cm)</th><th>Y (cm)</th><th>Heading</th></tr></thead>
+          <tbody id="trace"></tbody>
+        </table>
+      </div>
+    </details>
+
+    <h2 id="commands">Command reference</h2>
+    <p>This editor runs a small part of VEXLearn C++ in your browser. Write the statements inside a routine, or one <code>void</code> routine without arguments. For a complete V5 project, use the <a href="setup.html">setup guide</a>.</p>
+    <div class="table-container" tabindex="0">
+      <table>
+        <thead><tr><th>Try this</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>move(40, 0, 6);</code></td><td>Drive 40 cm at the current heading with a 6 V limit. Negative distances reverse. A nonzero second argument is a heading target.</td></tr>
+          <tr><td><code>turn(90, 6);</code></td><td>Turn to 90° using the shorter correction. A second identical turn holds 90°. Use <code>turn(0, 6);</code> to face up.</td></tr>
+          <tr><td><code>wait(250, msec);</code></td><td>Pause for a quarter second at 1×. You can also use <code>sec</code>. Each wait can last up to 10 seconds.</td></tr>
+          <tr><td><code>Pistons.set(true);</code></td><td>Show a green bar on the front of the robot. Use <code>false</code> to retract it. <code>Pistons2</code> controls the back bar in this model.</td></tr>
+          <tr><td><code>int cm = 40;</code></td><td>Initialize an <code>int</code>, <code>double</code> or <code>bool</code>. Try arithmetic, comparisons, <code>abs</code>, <code>if</code> and <code>else</code>, or a <code>for</code> or <code>while</code> loop. The editor stops long loops and limits each run to 500 steps.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h2>How to read a run</h2>
+    <p>The center of the robot starts at (0, 0). X increases to the right and Y increases upward. The grid fits your route automatically. Straight moves and turns reach their targets exactly. A move toward a different heading draws an illustrative arc. Turn first for a predictable straight segment.</p>
+    <p>Voltage changes playback speed. This model skips traction, braking, exit voltage, PID, timeouts and collisions. The robot symbol stays the same size as the grid changes. Use <a href="vex-concepts.html#pid-visualizer">the PID demo</a> to study overshoot and <a href="curriculum.html#module-6">the reliability lab</a> for physical testing.</p>
+    <p><a href="turn.html">Try the paper route</a> or <a href="curriculum.html">return to Foundations</a>.</p>
+  </main>
+  <script src="script.js?v=4" defer></script>
+  <script type="module" src="ide.js"></script>
+</body>
+</html>

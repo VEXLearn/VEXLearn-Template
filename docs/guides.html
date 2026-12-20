@@ -12,7 +12,7 @@
   <meta property="og:image" content="https://vexlearn.github.io/VEXLearn-Template/images/vexlearn-logo.png">
   <title>Guides - VEXLearn</title>
   <link rel="icon" href="images/vexlearn-icon.png">
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
   <div id="progress-bar" aria-hidden="true"></div>
@@ -21,13 +21,15 @@
   <header class="site-header">
     <nav class="nav-inner" aria-label="Main navigation">
       <a class="nav-logo" href="index.html" aria-label="VEXLearn home">
-        <span class="site-mark"><img src="images/vexlearn-original.png" width="400" height="400" alt=""></span>
+        <img class="site-mark" src="images/vexlearn-icon.png" width="44" height="25" alt="">
         <span class="nav-brand">VEXLearn</span>
       </a>
       <ul class="nav-links">
         <li><a href="curriculum.html">Course</a></li>
-        <li><a href="setup.html">Setup</a></li>
+        <li><a href="ide.html">Robot IDE</a></li>
+        <li><a href="reader.html">Read PDF</a></li>
         <li><a href="guides.html">Guides</a></li>
+        <li><a href="setup.html">Setup</a></li>
       </ul>
       <button class="nav-hamburger" type="button" aria-controls="guide-sidebar" aria-expanded="false" hidden>Contents</button>
       <a class="nav-github" href="https://github.com/VEXLearn/VEXLearn-Template">GitHub</a>
@@ -52,6 +54,7 @@
 
       <h2 id="guides-list">Guide topics</h2>
       <ul class="guide-list">
+        <li><a href="reader.html">Read the VEXLearn guide online</a><p>Jump to any of the 28 pages of the original guide.</p></li>
         <li id="setup"><a href="setup.html">Setup Guide</a><p>Install the tools and configure the template for your robot.</p></li>
         <li id="cpp"><a href="cpp.html">C++ Fundamentals</a><p>Read and write variables, loops, functions, and headers.</p></li>
         <li id="vex-concepts"><a href="vex-concepts.html">VEX Concepts</a><p>Understand ports, motor control, inertial heading, and PID.</p></li>
@@ -62,6 +65,7 @@
       <p>Try an exercise in your browser, then reveal the answer. No robot required. <a href="https://www.youtube.com/playlist?list=PLTuRhXF-pkO8">Watch the walkthroughs on YouTube</a> or use the <a href="curriculum.html#club-meeting">20-minute club plan</a> for the first three exercises.</p>
       <ul class="guide-list">
         <li><a href="turn.html">Where will the robot stop?</a> / <a href="turn-es.html" hreflang="es" lang="es">¿Dónde se detendrá el robot?</a><p>Trace five lines of C++ and fix a missed turn. Allow 10 minutes, on screen or on paper.</p></li>
+        <li><a href="ide.html">Program a simulated robot</a><p>Try a new distance or heading, then step through the route in the Robot IDE.</p></li>
         <li><a href="curriculum.html#deadband">Test a joystick deadband</a><p>Change one joystick reading by one point. Which side gets a stop command?</p></li>
         <li><a href="vex-concepts.html#pid-visualizer">Compare two PID runs</a><p>Both finish close to the target. Which one crosses the tape along the way?</p></li>
         <li><a href="vex-concepts.html#gear-ratio">Count motor and wheel turns</a><p>A 36-tooth gear drives a 48-tooth gear. How far does the wheel turn?</p></li>

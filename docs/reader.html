@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Read all 28 pages of the VEXLearn guide online. Jump to setup, VEX V5 programming, C++ examples, motor configuration or PID.">
+  <link rel="canonical" href="https://vexlearn.github.io/VEXLearn-Template/reader.html">
+  <title>VEXLearn Guide v3.2 online - VEXLearn</title>
+  <link rel="icon" href="images/vexlearn-icon.png">
+  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Main navigation">
+      <a class="nav-logo" href="index.html" aria-label="VEXLearn home">
+        <img class="site-mark" src="images/vexlearn-icon.png" width="44" height="25" alt="">
+        <span class="nav-brand">VEXLearn</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="curriculum.html">Course</a></li>
+        <li><a href="ide.html">Robot IDE</a></li>
+        <li><a href="reader.html">Read PDF</a></li>
+        <li><a href="guides.html">Guides</a></li>
+        <li><a href="setup.html">Setup</a></li>
+      </ul>
+      <a class="nav-github" href="https://github.com/VEXLearn/VEXLearn-Template">GitHub</a>
+    </nav>
+  </header>
+
+  <main class="reader" id="main-content" tabindex="-1">
+    <aside class="reader-index" id="chapters-menu" aria-label="Guide chapters">
+      <h1>VEXLearn Guide <small>v3.2</small></h1>
+      <nav aria-label="Jump to a section">
+        <a href="?page=3">Contents <span>3</span></a>
+        <a href="?page=4">Setup guide <span>4</span></a>
+        <a href="?page=7">Install the template <span>7</span></a>
+        <a href="?page=10">Tips for coders <span>10</span></a>
+        <a href="?page=12">C++ fundamentals <span>12</span></a>
+        <a href="?page=15">Loops and conditions <span>15</span></a>
+        <a href="?page=17">Program structure <span>17</span></a>
+        <a href="?page=21">VEX concepts <span>21</span></a>
+        <a href="?page=24">Ports and gearing <span>24</span></a>
+        <a href="?page=26">Motors and PID <span>26</span></a>
+        <a href="?page=28">Absolute heading <span>28</span></a>
+      </nav>
+      <p><a href="guide/VEXLearn.Guide.V3.2.pdf" id="original">Open original PDF</a> for search and selectable text.</p>
+      <p>Page numbers here count both cover pages. The printed contents start counting at the second cover.</p>
+      <p>For current motor ratings see the <a href="vex-concepts.html#motors">motor and gearing notes</a>.</p>
+    </aside>
+
+    <div class="reader-body">
+      <form class="reader-tools" aria-label="Page navigation">
+        <button type="button" id="chapters" aria-label="Show chapters" aria-expanded="false" aria-controls="chapters-menu" hidden>Chapters</button>
+        <a id="prev" href="?page=2" aria-label="Previous page">&#8592;</a>
+        <label>Page <input type="number" name="page" min="1" max="28" required value="3" aria-label="Page number"></label>
+        <span>of 28</span>
+        <button type="submit">Go</button>
+        <a id="next" href="?page=4" aria-label="Next page">&#8594;</a>
+        <select id="zoom" aria-label="Page zoom">
+          <option value="fit">Fit width</option>
+          <option value="800">100%</option>
+          <option value="1000">125%</option>
+          <option value="1200">150%</option>
+          <option value="1600">200%</option>
+        </select>
+        <a class="mobile-pdf" href="guide/VEXLearn.Guide.V3.2.pdf">Original PDF</a>
+      </form>
+      <div class="reader-window" tabindex="0" role="region" aria-label="Guide page">
+        <div class="sheet" hidden>
+          <img id="page-image" src="guide/page-03.webp" width="1520" height="2149" alt="VEXLearn Guide, page 3. Contents.">
+          <nav class="page-links" aria-label="Table of contents" hidden>
+            <a href="?page=3" aria-label="Table of Contents (Click to Go to Section)"></a>
+            <a href="?page=4" aria-label="Setup Guide"></a>
+            <a href="?page=4" aria-label="Installing Code Editing Software (Visual Studio Code Example)"></a>
+            <a href="?page=5" aria-label="Installing the VEX VS Code Extension"></a>
+            <a href="?page=7" aria-label="Installing the Template"></a>
+            <a href="?page=8" aria-label="For Learning Software Only"></a>
+            <a href="?page=8" aria-label="For Use"></a>
+            <a href="?page=10" aria-label="Tips for Coders"></a>
+            <a href="?page=10" aria-label="Writing Autonomous Functions"></a>
+            <a href="?page=11" aria-label="Rely on a Template"></a>
+            <a href="?page=11" aria-label="Engineering Notebook &amp; Interviews"></a>
+            <a href="?page=12" aria-label="C++ Fundamentals"></a>
+            <a href="?page=12" aria-label="Data Types and Their Purpose"></a>
+            <a href="?page=12" aria-label="Basic Syntax"></a>
+            <a href="?page=12" aria-label="General Syntax"></a>
+            <a href="?page=13" aria-label="Initializing Variables and Assigning Values"></a>
+            <a href="?page=13" aria-label="Mathematical, Assignment, Comparison, and Logical Operators"></a>
+            <a href="?page=15" aria-label="While Loops, For Loops, and If Statements"></a>
+            <a href="?page=16" aria-label="Enumerations (enum)"></a>
+            <a href="?page=17" aria-label="Program Structure"></a>
+            <a href="?page=17" aria-label="Header Files"></a>
+            <a href="?page=18" aria-label="File Integration Through #include"></a>
+            <a href="?page=18" aria-label="Creating Functions and Calling Functions"></a>
+            <a href="?page=19" aria-label="Namespaces"></a>
+            <a href="?page=21" aria-label="VEX Concepts"></a>
+            <a href="?page=21" aria-label="Connecting to the VEX Brain"></a>
+            <a href="?page=21" aria-label="Download Software to the VEX Brain"></a>
+            <a href="?page=22" aria-label="Object-Oriented Programming and VEX Objects"></a>
+            <a href="?page=22" aria-label="Object-Oriented Programming"></a>
+            <a href="?page=24" aria-label="VEX Objects"></a>
+            <a href="?page=24" aria-label="How Ports Work"></a>
+            <a href="?page=25" aria-label="How Gear Ratio Affects Software"></a>
+            <a href="?page=26" aria-label="6-Watt vs. 12-Watt Motors"></a>
+            <a href="?page=26" aria-label="VEX Threads"></a>
+            <a href="?page=26" aria-label="Proportional-Integral-Derivative Controller"></a>
+            <a href="?page=27" aria-label="Integral Windup"></a>
+            <a href="?page=28" aria-label="Voltage Control vs. RPM Control"></a>
+            <a href="?page=28" aria-label="Absolute Heading &amp; Changing Inertial Reading"></a>
+            <a href="?page=28" aria-label="Inertial.setHeading();"></a>
+          </nav>
+        </div>
+        <noscript><p><a href="guide/VEXLearn.Guide.V3.2.pdf">Read the complete VEXLearn Guide v3.2 (PDF)</a></p></noscript>
+        <p id="page-info" role="status"></p>
+        <p id="load-error" hidden>Page unavailable. Try the <a href="guide/VEXLearn.Guide.V3.2.pdf">original PDF</a>.</p>
+      </div>
+    </div>
+  </main>
+  <script src="script.js?v=4" defer></script>
+  <script src="reader.js" defer></script>
+</body>
+</html>

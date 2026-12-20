@@ -1,0 +1,80 @@
+import { poseAt } from './route.js';
+
+export const format = n => String(Math.round(n * 100) / 100);
+
+const byId = id => document.getElementById(id);
+const translate = (x, y) => 'translate(' + x + ' ' + y + ')';
+const divisions = step => step.distance && step.delta ? Math.ceil(Math.abs(step.delta) / 5) : 1;
+
+// Fit the full route, including the inside of curved moves, before the first frame.
+export function field(steps, goal) {
+  let left = 0, right = 0, top = 0, bottom = 0;
+  function include(point) {
+    left = Math.min(left, point.x);
+    right = Math.max(right, point.x);
+    top = Math.max(top, point.y);
+    bottom = Math.min(bottom, point.y);
+  }
+  if (goal) include(goal);
+  for (const step of steps) {
+    const n = divisions(step);
+    for (let i = 1; i <= n; i++) include(poseAt(step, i / n));
+  }
+  const scale = Math.min(3.5, 442 / (right - left), 252 / (top - bottom));
+  const x0 = 280 - (left + right) * scale / 2;
+  const y0 = 185 + (top + bottom) * scale / 2;
+  const xy = p => [x0 + p.x * scale, y0 - p.y * scale];
+  const spacing = [10, 20, 25, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000].find(n => n * scale >= 44);
+  const size = spacing * scale;
+  const grid = byId('grid');
+  grid.setAttribute('x', x0);
+  grid.setAttribute('y', y0);
+  grid.setAttribute('width', size);
+  grid.setAttribute('height', size);
+  byId('square').setAttribute('d', 'M' + size + ' 0H0V' + size);
+  byId('grid-size').textContent = spacing.toLocaleString('en-US') + ' cm per square';
+  byId('x-axis').setAttribute('transform', translate(0, y0));
+  byId('y-axis').setAttribute('transform', translate(x0, 0));
+  byId('origin').setAttribute('transform', translate(x0, y0));
+  byId('goal').setAttribute('visibility', goal ? 'visible' : 'hidden');
+  if (goal) byId('goal').setAttribute('transform', translate(...xy(goal)));
+
+  const labels = byId('numbers');
+  labels.replaceChildren();
+  function label(x, y, value, anchor = 'middle') {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    node.setAttribute('x', x);
+    node.setAttribute('y', y);
+    node.setAttribute('text-anchor', anchor);
+    node.textContent = value;
+    labels.append(node);
+  }
+  for (let k = -12; k <= 12; k++) {
+    const x = x0 + k * size, y = y0 - k * size;
+    if (x > 30 && x < 515 && (size > 55 || !(k % 2))) label(x, 359, k * spacing);
+    if (y > 35 && y < 325) label(5, y + 4, k * spacing, 'start');
+  }
+  label(546, 359, 'X');
+  label(7, 19, 'Y', 'start');
+
+  let path = 'M' + x0 + ' ' + y0;
+  const track = byId('track');
+  track.setAttribute('d', path);
+  const robot = byId('robot'), position = byId('position');
+
+  function draw(pose, step = null, fraction = 0) {
+    if (step?.distance) {
+      let active = path;
+      const n = divisions(step);
+      for (let i = 1; i < n * fraction; i++) active += 'L' + xy(poseAt(step, i / n)).join(' ');
+      active += 'L' + xy(pose).join(' ');
+      track.setAttribute('d', active);
+      if (fraction === 1) path = active;
+    }
+    robot.setAttribute('transform', translate(...xy(pose)) + ' rotate(' + pose.h + ')');
+    byId('arm').setAttribute('visibility', pose.piston ? 'visible' : 'hidden');
+    byId('arm2').setAttribute('visibility', pose.piston2 ? 'visible' : 'hidden');
+    position.textContent = 'X ' + format(pose.x) + ' cm / Y ' + format(pose.y) + ' cm / ' + format(pose.h) + '°';
+  }
+  return draw;
+}
