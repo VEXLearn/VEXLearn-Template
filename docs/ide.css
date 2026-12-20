@@ -35,7 +35,21 @@ body { background: #edf1f4; }
   background: linear-gradient(white, #e5ebf0);
 }
 .ide-actions button { min-width: 64px; }
-.ide-actions label:first-of-type { margin-left: auto; }
+.ide-actions > label:first-of-type { margin-left: auto; }
+#field-options:not([hidden]) { display: flex; gap: 10px; }
+.parameters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,285px),1fr));
+  gap: 6px 24px;
+  margin-block: 12px;
+}
+.parameters label { display: flex; justify-content: space-between; align-items: center; }
+.parameters :is(input,select) { width: 6.6em; }
+.parameters input:invalid { border-color: #9b2433; }
+.physical #nose { transform: translateY(12px); }
+.physical #arm, .physical #arm2 { transform: scaleY(.84); }
+.workbench:not(.physical) .measured { display: none; }
+#csv { margin: 8px 0 0; }
 #run {
   min-width: 86px;
   background: linear-gradient(#32794f, #205d3b);
@@ -158,7 +172,25 @@ body { background: #edf1f4; }
 #position span { font: 600 .93em/1.45 'Source Sans 3', 'Segoe UI', sans-serif; }
 #position span + span { border-left: 1px solid #b7c9d5; }
 #position strong { display: inline-block; font: 600 1em/1.45 var(--font-mono); }
+#sensors:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  padding: 5px;
+  background: #f6f8fa;
+  border-bottom: 1px solid var(--border-solid);
+  font-size: .84rem;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: #345067;
+}
+#sensors strong { color: #15344b; display: inline-block; }
+#feedback.warning { background: #fff4d5; color: #693907; }
 #feedback { min-height: 58px; }
+@media (min-width: 781px) and (max-width: 1100px) {
+  #field-options { margin-left: auto; }
+  #sensors strong { display: block; }
+}
 @media (max-width: 500px), (min-width: 781px) and (max-width: 920px) {
   #position strong { display: block; }
 }
@@ -183,6 +215,7 @@ body { background: #edf1f4; }
   .present #field { max-height: 56vh; }
 }
 @media (max-width: 780px) {
+  #field-options { width: 100%; justify-content: center; }
   .workbench.present .code-area { min-height: 250px; }
   .workbench.present #field { max-height: none; }
   .workbench.present :is(#status,#position) { font-size: 1.06rem; }
@@ -220,7 +253,12 @@ body { background: #edf1f4; }
   #grid-size { font-size: .78rem; }
   .workbench { padding: 10px 8px 32px; }
   .ide-title { gap: 4px; justify-content: space-between; }
-  .ide-title label { font-size: 0; }
+  .ide-title label:first-of-type { font-size: 0; }
+  #sensors strong { display: block; }
+  #sensors:not([hidden]) { line-height: 1.3; gap: 4px; }
+  .ide-actions :is(select,input) { padding-inline: 3px; margin-left: 1px; }
+  .ide-actions label { font-size: .85rem; }
+  #field-options:not([hidden]) { gap: 3px; }
   #example { max-width: 190px; }
   .ide-title a { font-size: .88rem; }
   .ide-actions { padding: 6px; justify-content: space-between; }

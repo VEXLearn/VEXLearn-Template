@@ -1,4 +1,4 @@
-import { poseAt } from './route.js';
+import { poseAt, divisions } from './route.js?v=4';
 
 const get = id => document.getElementById(id);
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
@@ -13,12 +13,13 @@ function track(steps, width) {
     offsets.set(step, { index, left, right, arc });
     left += step.distance + arc;
     right += step.distance - arc;
-    if (!step.distance) return;
+    if (!step.distance && !step.samples) return;
     let a = step.from;
-    const count = Math.max(1, Math.ceil(Math.abs(step.delta) / 5));
+    const count = divisions(step);
     for (let i = 1; i <= count; i++) {
       const b = poseAt(step, i / count);
       const dx = b.x - a.x, dy = b.y - a.y;
+      if (Math.abs(dx) + Math.abs(dy) < .001) continue;
       const weight = width / Math.hypot(dx,dy);
       const x = dy * weight, z = dx * weight;
       const start = index + (i-1)/count, end = index + i/count;
@@ -35,24 +36,28 @@ export function cameraView() {
   const canvas = get('world'), holder = canvas.parentElement;
   const two = get('view2'), three = get('view3'), note = get('view-note');
   const state = {};
-  let draw, gl, loading = false, mode = '2D', yaw = .68, pitch = .79, zoom = 1, follow = false;
+  let draw, gl, loading = false, mode = '2D', yaw = .68, pitch = .79, zoom = 1, view = 'fit';
   let label = '', drag, refresh = 0;
 
   function camera() {
-    const { pose, area } = state, sy = Math.sin(yaw), cy = Math.cos(yaw);
+    const { pose, field } = state, sy = Math.sin(yaw), cy = Math.cos(yaw);
+    const follow = view === 'follow', full = view === 'overview' && field;
+    const area = full ? { left:-field.half, right:field.half, bottom:-field.half, top:field.half } : state.area;
     const sp = Math.sin(pitch), cp = Math.cos(pitch);
     const right = [cy,0,-sy], up = [-sy*sp,cp,-cy*sp], forward = [-sy*cp,-sp,-cy*cp];
     const robot = state.model;
     const ratio = robot ? Math.max(Math.hypot(robot.width,robot.length)/55, robot.height/22) : 1;
-    const center = follow ? [pose.x,robot ? robot.height/2 : 5,-pose.y] :
+    const center = full ? [0,12,0] : follow ? [pose.x,robot ? robot.height/2 : 5,-pose.y] :
       [(area.left+area.right)/2,robot ? robot.height/2 : 4,-(area.top+area.bottom)/2];
     let radius = (follow ? 78 : 93) * ratio;
+    if (field && !follow) radius = Math.max(radius, 191);
     const lensX = 2.5 * canvas.height / canvas.width;
     if (!follow) {
       for (const x of [area.left, area.right]) for (const y of [area.bottom, area.top]) {
         const delta = [x-center[0],0,-y-center[2]];
-        const padding = Math.max((Math.abs(dot(delta,right))+27*ratio)*lensX, (Math.abs(dot(delta,up))+23*ratio)*2.5);
-        radius = Math.max(radius, padding - dot(delta,forward) + 24*ratio);
+        const xMargin = full ? 10 : 27*ratio, yMargin = full ? 16 : 23*ratio;
+        const padding = Math.max((Math.abs(dot(delta,right))+xMargin)*lensX, (Math.abs(dot(delta,up))+yMargin)*2.5);
+        radius = Math.max(radius, padding - dot(delta,forward) + (full ? 20 : 24*ratio));
       }
     }
     radius = Math.max(46*ratio, radius / zoom);
@@ -102,7 +107,7 @@ export function cameraView() {
     try {
       gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
       if (!gl || gl.isContextLost()) return fallback();
-      const { renderer } = await import('./renderer.js?v=3');
+      const { renderer } = await import('./renderer.js?v=4');
       draw = await renderer(gl);
       select(mode);
     } catch (error) {
@@ -122,13 +127,14 @@ export function cameraView() {
   two.addEventListener('click', () => choose('2D'));
   three.addEventListener('click', () => choose('3D'));
 
-  function preset(close) {
-    follow = close;
-    yaw = close ? (state.model ? 2.18 : .95) : .68;
-    pitch = close ? (state.model ? .65 : .52) : .79;
+  const cameras = ['fit','follow','overview'];
+  function preset(name) {
+    view = name;
+    const close = view === 'follow';
+    yaw = close ? (state.model ? 2.18 : .95) : view === 'overview' ? 0 : .68;
+    pitch = close ? (state.model ? .65 : .52) : view === 'overview' ? 1.12 : .79;
     zoom = 1;
-    get('fit').setAttribute('aria-pressed', String(!close));
-    get('follow').setAttribute('aria-pressed', String(close));
+    for (const id of cameras) get(id).setAttribute('aria-pressed', String(id === view));
     redraw();
   }
   function orbit(dx, dy) {
@@ -140,8 +146,7 @@ export function cameraView() {
     zoom = clamp(zoom * factor,.25,6);
     redraw();
   }
-  get('fit').addEventListener('click', () => preset(false));
-  get('follow').addEventListener('click', () => preset(true));
+  for (const id of cameras) get(id).addEventListener('click', () => preset(id));
   get('in').addEventListener('click', () => magnify(1.22));
   get('out').addEventListener('click', () => magnify(1/1.22));
   canvas.addEventListener('pointerdown', event => {
@@ -169,7 +174,7 @@ export function cameraView() {
       case 'ArrowDown': orbit(0,-.12); break;
       case '+': case '=': magnify(1.22); break;
       case '-': magnify(1/1.22); break;
-      case 'Home': preset(false); break;
+      case 'Home': preset('fit'); break;
       default: return;
     }
     event.preventDefault();
@@ -197,7 +202,7 @@ export function cameraView() {
   graphics();
   return {
     example(name) {
-      preset(false);
+      preset(name === 'gates' ? 'overview' : 'fit');
       let view = '3D';
       if (['turns','speed','angle','loop'].includes(name)) view = '2D';
       if (name === 'free') {
@@ -206,22 +211,24 @@ export function cameraView() {
       choose(navigator.connection?.saveData ? '2D' : view, false);
     },
     inspect() {
-      preset(true);
+      preset('follow');
       choose('3D', false);
     },
-    route(steps, goal, area, model) {
+    route(steps, goal, area, model, settings) {
       label = get('grid-size').textContent;
       get('grid-size').textContent = holder.hidden ? state.grid ? label : '' : 'Drag to orbit';
       const width = Math.max(.83, Math.max(area.right-area.left,area.top-area.bottom)*.004);
-      Object.assign(state, track(steps, width), { goal, area, model });
+      get('overview').hidden = !settings;
+      if (!settings && view === 'overview') preset('fit');
+      Object.assign(state, track(steps, width), { goal, area, model, field:settings?.field,
+        beam:settings?.beam, surface:settings?.surface, wheel:(settings?.diameter || 8.255)/2 });
     },
     pose(pose, step, fraction) {
       state.pose = pose;
       const prior = state.offsets.get(step);
       state.progress = prior ? prior.index + fraction : 0;
-      // Opposite wheel travel in a turn, with a 30.48 cm track and 3.25 inch tires.
-      state.left = prior ? -(prior.left + (step.distance+prior.arc)*fraction)/4.1275 : 0;
-      state.right = prior ? -(prior.right + (step.distance-prior.arc)*fraction)/4.1275 : 0;
+      state.left = -(pose.left ?? (prior ? prior.left + (step.distance+prior.arc)*fraction : 0))/state.wheel;
+      state.right = -(pose.right ?? (prior ? prior.right + (step.distance-prior.arc)*fraction : 0))/state.wheel;
       redraw();
     }
   };

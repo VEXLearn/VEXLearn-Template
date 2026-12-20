@@ -8,7 +8,7 @@
   <title>Robot IDE for VEX V5 C++ - VEXLearn</title>
   <link rel="icon" href="images/vexlearn-icon.png">
   <link rel="stylesheet" href="styles.css?v=8">
-  <link rel="stylesheet" href="ide.css?v=3">
+  <link rel="stylesheet" href="ide.css?v=4">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -34,12 +34,28 @@
       <label>Example
         <select id="example">
           <option value="free">Blank editor</option>
+          <optgroup label="Route basics">
           <option value="first">First route</option>
           <option value="turns">Two identical turns</option>
           <option value="speed">A voltage limit</option>
           <option value="angle">A 30° start</option>
           <option value="loop">Drive a square</option>
           <option value="reverse">Reverse and release</option>
+          </optgroup>
+          <optgroup label="Physics lab">
+            <option value="driver">Mix the drive motors</option>
+            <option value="sensor">Stop before a wall</option>
+            <option value="tuning">Tune a turn</option>
+            <option value="traction">Braking distance</option>
+            <option value="push">Push a cube</option>
+            <option value="gates">Through the gate</option>
+          </optgroup>
+        </select>
+      </label>
+      <label>Mode
+        <select id="motion" aria-label="Simulation mode">
+          <option value="ideal">Exact</option>
+          <option value="physics" selected>Physics</option>
         </select>
       </label>
       <a href="#commands">Command reference</a>
@@ -56,7 +72,7 @@
         <label>Start
           <input id="heading" type="number" value="0" min="0" max="359.99" step="0.01" aria-label="Starting heading in degrees" required>°
         </label>
-        <label>Speed
+        <label>Playback
           <select id="speed">
             <option value="0.5">0.5×</option>
             <option value="1" selected>1×</option>
@@ -65,6 +81,24 @@
             <option value="0">Instant</option>
           </select>
         </label>
+        <div id="field-options">
+          <label>Field
+            <select id="layout">
+              <option value="practice">Practice</option>
+              <option value="open">Open</option>
+              <option value="range">Barrier</option>
+              <option value="push">Cube</option>
+              <option value="gates">Gate</option>
+            </select>
+          </label>
+          <label>Surface
+            <select id="surface">
+              <option value="tile">Foam tile</option>
+              <option value="carpet">Carpet</option>
+              <option value="slick">Slippery</option>
+            </select>
+          </label>
+        </div>
       </div>
 
       <div class="bench">
@@ -111,9 +145,10 @@
                 <rect width="10" height="5" fill="#243641"/>
                 <path d="M0 2H10" stroke="#657986" stroke-width="1.5"/>
               </pattern>
-              <g id="wheel-pair" fill="url(#tire)" stroke="#172937" stroke-width="1.6">
-                <rect x="-23" y="-20" width="10" height="16" rx="2"/>
-                <rect x="-23" y="4" width="10" height="16" rx="2"/>
+              <g id="wheels" fill="url(#tire)" stroke="#172937" stroke-width="1.6">
+                <rect x="-23" y="-19" width="10" height="10" rx="2"/>
+                <rect x="-23" y="-5" width="10" height="10" rx="2"/>
+                <rect x="-23" y="9" width="10" height="10" rx="2"/>
               </g>
             </defs>
             <rect width="560" height="370" fill="#f9fcfe"/>
@@ -123,6 +158,7 @@
               <line id="y-axis" y2="370"/>
             </g>
             <g id="numbers" fill="#475f71" font-size="13" font-family="Consolas, monospace"></g>
+            <g id="objects"></g>
             <g id="goal" stroke="#1d754b" stroke-width="2.5" fill="none">
               <circle r="15" fill="#d4efdc"/>
               <circle r="8"/>
@@ -130,18 +166,19 @@
             </g>
             <path id="track" fill="none" stroke="#236aab" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
             <circle id="origin" r="5" fill="#fff" stroke="#1c527d" stroke-width="3"/>
+            <line id="beam" stroke="#126044" stroke-width="2" stroke-dasharray="5 4" visibility="hidden"/>
             <g id="hull" visibility="hidden">
               <rect id="outline" stroke="#963d17" stroke-dasharray="5 3" stroke-width="2" fill="#467198" fill-opacity=".18"/>
               <path id="front-arrow" fill="#a62331"/>
             </g>
             <g id="robot">
-              <use href="#wheel-pair"/>
-              <use href="#wheel-pair" transform="scale(-1 1)"/>
+              <use href="#wheels"/>
+              <use href="#wheels" transform="scale(-1 1)"/>
               <rect x="-14" y="-22" width="28" height="44" rx="2" fill="#c0d1db" stroke="#334857" stroke-width="2"/>
               <path d="M-10 -20V20M10 -20V20" stroke="#607f91" stroke-width="3" stroke-dasharray="3 3"/>
               <path id="arm" d="M-14 -22v-9H14v9" fill="none" stroke="#22713d" stroke-width="4" visibility="hidden"/>
               <path id="arm2" d="M-14 22v9H14v-9" fill="none" stroke="#22713d" stroke-width="4" visibility="hidden"/>
-              <path d="M-11 -24L0 -33 11 -24Z" fill="#b02431" stroke="#79212b"/>
+              <path id="nose" d="M-11 -24L0 -33 11 -24Z" fill="#b02431" stroke="#79212b"/>
               <rect x="-7" y="-10" width="14" height="21" rx="2" fill="#24465d"/>
               <path d="M-4 -3L0 -7 4 -3M0 -6V5" fill="none" stroke="white" stroke-width="2"/>
               <path d="M-10 17H10" stroke="#8d2933" stroke-width="3"/>
@@ -151,6 +188,7 @@
             <canvas id="world" width="560" height="370" tabindex="0" role="img" aria-label="3D robot view" aria-describedby="camera-help position"></canvas>
             <div class="camera" role="group" aria-label="3D camera">
               <button type="button" id="fit" title="Fit the route">Route</button>
+              <button type="button" id="overview" title="Fit the whole field">Field</button>
               <button type="button" id="follow" title="Follow the robot up close">Robot</button>
               <button type="button" id="out" aria-label="Zoom out">−</button>
               <button type="button" id="in" aria-label="Zoom in">+</button>
@@ -163,11 +201,40 @@
             <span>Y <strong id="pos-y">0 cm</strong></span>
             <span>Heading <strong id="pos-h">0°</strong></span>
           </div>
+          <div id="sensors" hidden>
+            <span>Time <strong id="time"></strong></span>
+            <span>Distance <strong id="range"></strong></span>
+            <span>Inertial <strong id="gyro"></strong></span>
+            <span>Speed <strong id="velocity"></strong></span>
+            <span>Left motor <strong id="encoder-l"></strong></span>
+            <span>Right motor <strong id="encoder-r"></strong></span>
+          </div>
           <p id="feedback">The arrow points forward. On the 2D grid, up is 0° and right is 90°.</p>
         </section>
       </div>
     </div>
     <p id="draft-note">Ctrl+Enter runs the code. Edits stay in this tab. Save a copy before closing it.</p>
+    <details class="ide-drawer" id="drivetrain">
+      <summary>Drivetrain and sensors</summary>
+      <p>Match the settings to your robot. Each change resets the run and keeps the code. Measurements affect the simulation while the drawing keeps its original proportions.</p>
+      <div class="parameters">
+        <label>Mass (kg) <input id="mass" type="number" value="6" min="0.5" max="30" step="any" required></label>
+        <label>Track width (cm) <input id="track-width" name="track" type="number" value="30.48" min="5" max="100" step="any" required></label>
+        <label>Wheel diameter (cm) <input id="diameter" type="number" value="8.255" min="2" max="20" step="any" required></label>
+        <label>Motors per side <input id="motors" type="number" value="3" min="1" max="8" required></label>
+        <label>Motor speed (rpm) <select id="rpm"><option>100</option><option>200</option><option selected>600</option></select></label>
+        <label>Motor turns per wheel turn <input id="gear" type="number" value="1.3333333333333333" min="0.25" max="10" step="any" required></label>
+        <label>Turn Kp <input id="kp" type="number" value="1" min="0" max="30" step="any" required></label>
+        <label>Turn Ki <input id="ki" type="number" value="0" min="0" max="30" step="any" required></label>
+        <label>Turn Kd <input id="kd" type="number" value="1" min="0" max="30" step="any" required></label>
+        <label>Inertial drift (° per second) <input id="drift" type="number" value="0" min="-10" max="10" step="any" required></label>
+      </div>
+      <div class="option-row">
+        <label><input type="checkbox" id="show-beam"> Show distance sensor line</label>
+        <button id="factory" type="button">Restore drivetrain defaults</button>
+      </div>
+      <p>Measure track width between the left and right wheel centerlines. The starting ratio is four motor turns for three wheel turns. The turn controller samples every 10 ms. Try changing just Kd from 1 to 5.</p>
+    </details>
     <details class="ide-drawer" id="robot-setup">
       <summary>Robot model and CAD import</summary>
       <p><strong id="robot-name">VEXLearn six-wheel chassis</strong></p>
@@ -230,9 +297,10 @@
     </details>
     <details class="trace">
       <summary>Execution log <span id="count"></span></summary>
+      <button type="button" id="csv" disabled>Save sensor data as CSV</button>
       <div class="table-container" tabindex="0">
         <table>
-          <thead><tr><th>Step</th><th>Line</th><th>Statement</th><th>X (cm)</th><th>Y (cm)</th><th>Heading</th></tr></thead>
+          <thead><tr><th>Step</th><th>Line</th><th>Statement</th><th>X (cm)</th><th>Y (cm)</th><th>Heading</th><th class="measured">Time (s)</th><th class="measured">Distance (cm)</th><th class="measured">Inertial</th><th class="measured">Result</th></tr></thead>
           <tbody id="trace"></tbody>
         </table>
       </div>
@@ -246,19 +314,29 @@
         <tbody>
           <tr><td><code>move(40, 0, 6);</code></td><td>Drive 40 cm at the current heading with a 6 V limit. Negative distances reverse. A nonzero second argument is a heading target.</td></tr>
           <tr><td><code>turn(90, 6);</code></td><td>Turn to 90° using the shorter correction. A second identical turn holds 90°. Use <code>turn(0, 6);</code> to face up.</td></tr>
-          <tr><td><code>wait(250, msec);</code></td><td>Pause for a quarter second at 1×. You can also use <code>sec</code>. Each wait can last up to 10 seconds.</td></tr>
+          <tr><td><code>wait(250, msec);</code></td><td>Wait a quarter second. You can also use <code>sec</code>. Each wait can last up to 10 seconds. In Physics mode the motors keep their last request while the clock advances.</td></tr>
           <tr><td><code>Pistons.set(true);</code></td><td>Show a green bar on the front of the robot. Use <code>false</code> to retract it. <code>Pistons2</code> controls the back bar in this model.</td></tr>
           <tr><td><code>int cm = 40;</code></td><td>Initialize an <code>int</code>, <code>double</code> or <code>bool</code>. Try arithmetic, comparisons, <code>abs</code>, <code>if</code> and <code>else</code>, or a <code>for</code> or <code>while</code> loop. The editor stops long loops and limits each run to 500 steps.</td></tr>
+          <tr><td><code>double h = Inertial.heading();</code></td><td>Read clockwise degrees from 0 up to 360. In Physics mode, try adding drift under Drivetrain and sensors. Compare Inertial with the actual simulated heading.</td></tr>
+          <tr><td><code>DistanceSensor.isObjectDetected()</code><br><code>DistanceSensor.objectDistance(cm)</code></td><td>In Physics mode, check for a reading before measuring. One ray looks straight ahead from the front face. It sees the nearest wall or object from 2 to 200 cm. Units can be <code>cm</code>, <code>mm</code> or <code>inches</code>. The example assumes you added and named a <a href="https://api.vex.com/v5/home/cpp/Smart_Port_Devices/Distance_Sensor.html">distance sensor</a>.</td></tr>
+          <tr><td><code>LeftMotor_group.position(deg)</code></td><td>Read motor rotation in Physics mode. Try <code>RightMotor_group</code> or use <code>turns</code> for revolutions. Each move and turn resets both encoders. The wheels can slip even when the robot stops against a wall.</td></tr>
+          <tr><td><code>LeftMotor_group.spin(forward, 6, volt);</code><br><code>LeftMotor_group.stop(brake);</code></td><td>In Physics mode, set each side, wait for movement, then stop both sides. Try <code>reverse</code> and compare <code>coast</code> with <code>brake</code>. Add a wait after stopping to see the roll.</td></tr>
         </tbody>
       </table>
     </div>
     <h2>How to read a run</h2>
     <p id="camera-help">Switch between the 2D grid and the 3D robot during a run. Drag on the 3D view or focus it and use the arrow keys to orbit. Zoom with + and −. <strong>Robot</strong> follows the chassis up close. <strong>Route</strong> or the Home key fits the path. Browsers without WebGL 2 can use the same commands in 2D.</p>
-    <p>The center of the robot starts at (0, 0). X increases to the right and Y increases upward. The grid fits your route automatically. Straight moves and turns reach their targets exactly. A move toward a different heading draws an illustrative arc. Turn first for a predictable straight segment.</p>
-    <p>The 3D chassis is an original example with six 3.25-inch wheels. The 2D symbol stays the same size as the grid changes. Voltage changes playback speed. Both views skip traction, braking, exit voltage, PID, timeouts and collisions. Use <a href="vex-concepts.html#pid-visualizer">the PID demo</a> to study overshoot and <a href="curriculum.html#module-6">the reliability lab</a> for physical testing.</p>
+    <p>The robot starts at (0, 0). On the 2D grid, X increases to the right and Y increases upward. Choose <strong>Exact</strong> to work out a route on an unlimited grid. Straight moves and turns reach their targets. A move toward another heading draws an illustrative arc. Voltage changes animation speed in this mode.</p>
+    <p>Choose <strong>Physics</strong> to see acceleration, wheel slip, braking and feedback. Practice is a 180 cm square. The other fields are 360 cm square. The dark rails, red blocks and blue blocks stop the robot. Gold cubes move when pushed. Choose <strong>Field</strong> in 3D to see the perimeter. Tape is only a mark on the mat.</p>
+    <details class="ide-drawer">
+      <summary>What the physics model estimates</summary>
+      <p>The original chassis has six 3.25-inch wheels. A differential drive model advances every 10 ms using separate wheel speeds, approximate <a href="https://kb.vex.com/hc/en-us/articles/360060929971-Understanding-V5-Smart-Motors">motor torque</a>, rolling drag and a grip limit. The three surfaces use illustrative values. The default 6 kg mass is an estimate.</p>
+      <p>The <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp">template controller</a> uses average absolute encoder rotation for moves and inertial feedback for turns. Turn gains are adjustable here. Try <code>move(40, 0, 6, 3, false);</code> for a coasting exit. A turn has 2 seconds to settle and a move has about 7 seconds. The simulator also limits the braking wait to 2 seconds and each run to 2 simulated minutes.</p>
+      <p>Collisions use the robot’s rectangular footprint, including extended bars on the built-in robot. A solid impact stops the chassis. The cube slides without spinning. The model skips suspension, tipping, battery sag and individual moving parts on imported robots. Recheck performance on your own hardware with the <a href="curriculum.html#module-6">reliability lab</a>.</p>
+    </details>
     <p><a href="turn.html">Try the paper route</a> or <a href="curriculum.html">return to Foundations</a>.</p>
   </main>
   <script src="script.js?v=5" defer></script>
-  <script type="module" src="ide.js?v=3"></script>
+  <script type="module" src="ide.js?v=4"></script>
 </body>
 </html>

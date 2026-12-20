@@ -1,3 +1,5 @@
+import { equipment } from './arena.js';
+
 // The website ships one self-contained GLB. Its four meshes use the same
 // interleaved position, normal and color layout and 16-bit triangle indices.
 async function drivebase(gl) {
@@ -47,7 +49,7 @@ layout(location=0) in vec3 position;
 layout(location=1) in vec3 normal;
 layout(location=2) in vec4 color;
 uniform vec4 part;
-uniform vec2 roll, heading;
+uniform vec2 roll, heading, crate;
 uniform vec3 base, eye, rightAxis, upAxis, forwardAxis;
 uniform vec2 lens;
 uniform float shadowSpan;
@@ -72,9 +74,14 @@ void main() {
   } else if (kind == 1) {
     vec2 v = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 2.0 - 1.0;
     world = vec3(eye.x + v.x * radius * 12.0, 0.0, eye.z + v.y * radius * 12.0);
-  } else {
+  } else if (kind == 2) {
     world = vec3(position.x, radius * 0.00065, position.y);
     segment = position.z;
+  } else {
+    world = position;
+    if (kind == 4) world.xz += crate;
+    norm = normal;
+    paint = color.rgb;
   }
   vec3 p = world - base;
   vec3 sx = normalize(cross(vec3(0.0,1.0,0.0), sun));
@@ -100,6 +107,9 @@ uniform vec3 base, eye;
 uniform vec2 heading;
 uniform int kind;
 uniform float radius, progress;
+uniform float boundary, beam;
+uniform int material, objects;
+uniform vec4 obstacles[4];
 uniform vec3 goal;
 uniform vec2 footprint;
 uniform bool custom;
@@ -122,31 +132,55 @@ float band(float dist, float halfWidth, float aa) {
 vec3 floorColor() {
   vec2 p = world.xz;
   float aa = max(length(fwidth(p)) * .43, .026);
-  vec2 tile = abs(mod(p + 30.0,60.0) - 30.0);
+  vec2 tile = abs(mod(p + 30.0 + mod(boundary,60.0),60.0) - 30.0);
   vec2 grid = abs(mod(p + 10.0,20.0) - 10.0);
   float seam = min(tile.x, tile.y);
   float light = shade(vec3(0,1,0));
   float fleck = fract(sin(dot(floor(p*4.0),vec2(12.98,78.23))) * 437.54);
   vec3 c = vec3(.825,.854,.872) + (fleck-.5)*.035;
+  if (boundary > 0.0) {
+    float edge = boundary - max(abs(p.x),abs(p.y));
+    if (edge < 0.0) return mix(vec3(.28,.33,.37),vec3(.62,.68,.72),smoothstep(0.0,90.0,-edge));
+    c = material == 1 ? vec3(.57,.606,.63) + (fleck-.5)*.13 :
+        material == 2 ? vec3(.70,.77,.81) + .065*band(dot(p,vec2(.6,.8)),18.0,9.0) :
+        vec3(.664,.69,.716) + (fleck-.5)*.052;
+    if (material == 0) {
+      float tooth = smoothstep(2.2,2.9,abs(mod(tile.x+tile.y,10.0)-5.0));
+      seam = abs(seam-.77*tooth);
+      c -= .15*band(seam,.21,aa);
+      c += .06*band(seam-.41,.16,aa);
+    }
+    c *= 1.0-.27*exp(-.18*edge);
+  }
   if (showGrid) {
     c -= .08 * band(min(grid.x, grid.y), .12, aa);
-    c -= .14 * band(seam,.20,aa);
-    c += .06 * band(seam-.36,.12,aa);
+    if (boundary == 0.0) {
+      c -= .14 * band(seam,.20,aa);
+      c += .06 * band(seam-.36,.12,aa);
+    }
     c = mix(c,vec3(.97),band(min(abs(p.x),abs(p.y)),.55,aa));
   }
-  // A practice mat. Edge tape is a scale reference, not a physical boundary.
+  float line = boundary > 0.0 ? boundary - 28.0 : 117.0;
   vec3 tape = p.x < 0.0 ? vec3(.72,.22,.23) : vec3(.16,.39,.63);
-  c = mix(c,tape,band(abs(p.x)-117.0,1.5,aa) * (1.0-smoothstep(115.0,118.0,abs(p.y))));
-  c = mix(c,vec3(.99),band(abs(p.y)-117.0,1.5,aa) * (1.0-smoothstep(117.0,118.0,abs(p.x))));
+  c = mix(c,tape,band(abs(p.x)-line,1.5,aa) * (1.0-smoothstep(line-2.0,line+1.0,abs(p.y))));
+  c = mix(c,vec3(.99),band(abs(p.y)-line,1.5,aa) * (1.0-smoothstep(line,line+1.0,abs(p.x))));
+  for (int i=0; i<objects; i++) {
+    vec4 b = obstacles[i];
+    vec2 excess = abs(p-b.xy)-b.zw;
+    c *= 1.0-.5*exp(-.29*length(max(excess,vec2(0.0))));
+  }
   float r = length(p-goal.xy);
   if (goal.z > 0.0) {
-    c = mix(c,vec3(.69,.87,.71),band(r,12.0,aa));
-    c = mix(c,vec3(.065,.45,.238),max(max(band(r-11.5,.82,aa),band(r-6.3,.7,aa)),band(r,1.7,aa)));
+    c = mix(c,vec3(.69,.87,.71),band(r,10.0,aa));
+    c = mix(c,vec3(.065,.45,.238),max(max(band(r-10.0,.82,aa),band(r-5.3,.7,aa)),band(r,1.6,aa)));
   }
   c = mix(c,vec3(.15,.32,.49),band(length(p)-3.7,.64,aa));
   vec2 q = p - base.xz;
   vec2 local = vec2(dot(q,heading),dot(q,vec2(-heading.y,heading.x)));
   vec2 v = abs(local);
+  if (beam>0.0 && -local.y >= footprint.y && -local.y <= footprint.y+beam) {
+    c = mix(c,vec3(.05,.41,.25),band(v.x,.65,aa)*step(1.2,mod(local.y,5.0)));
+  }
   float contact = exp(-.16*length(max(v-footprint*.76,vec2(0))));
   float wheel = exp(-.62*length(vec2(max(0.0,abs(v.x-15.24)-1.6),
     min(abs(v.y-11.43),v.y))));
@@ -170,7 +204,7 @@ void main() {
     rgb = vec3(.08,.36,.64) * (.75 + .25 * shade(vec3(0,1,0)));
   } else {
     vec3 n = normalize(norm);
-    if (custom && !gl_FrontFacing) n = -n;
+    if (custom && kind == 0 && !gl_FrontFacing) n = -n;
     vec3 v = normalize(eye - world);
     float diffuse = max(0.0,dot(n,sun));
     float direct = shade(n);
@@ -184,7 +218,7 @@ void main() {
     lit += vec3(.62,.79,1.0)*rim*(.025+.22*shine);
     rgb = pow(max(lit,vec3(0)),vec3(1.0/2.2));
   }
-  outColor = vec4(rgb,1.0);
+  outColor = vec4(rgb,kind == 5 ? .14 : 1.0);
 }
 `;
 
@@ -234,15 +268,43 @@ export async function renderer(gl) {
   gl.bindBuffer(gl.ARRAY_BUFFER, path);
   gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
   gl.enableVertexAttribArray(0);
-  const imported = gl.createVertexArray(), vertexBuffer = gl.createBuffer();
-  gl.bindVertexArray(imported);
-  gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
-  for (let i = 0; i < 3; i++) {
-    gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, 12*i);
-    gl.enableVertexAttribArray(i);
+  function mesh() {
+    const vao = gl.createVertexArray(), buffer = gl.createBuffer();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    for (let i = 0; i < 3; i++) {
+      gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, 12*i);
+      gl.enableVertexAttribArray(i);
+    }
+    gl.bindVertexArray(null);
+    let count = 0;
+    return {
+      upload(vertices) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, vertices ?? 0, gl.STATIC_DRAW);
+        count = vertices ? vertices.length / 9 : 0;
+      },
+      draw(u, kind) {
+        if (!count) return;
+        gl.uniform1i(u.kind, kind);
+        gl.bindVertexArray(vao);
+        gl.drawArrays(gl.TRIANGLES, 0, count);
+        gl.bindVertexArray(null);
+      }
+    };
   }
-  gl.bindVertexArray(null);
-  let lastTrail, uploaded;
+  const imported = mesh(), fixed = mesh(), glass = mesh(), cube = mesh();
+  const boxes = new Float32Array(16);
+  let lastTrail, uploaded, layout;
+  function solids(u, state) {
+    if (!state.field) return;
+    fixed.draw(u,3);
+    const box = state.pose.crate;
+    if (box) {
+      gl.uniform2f(u.crate,box.x,-box.y);
+      cube.draw(u,4);
+    }
+  }
   function robot(pass, state) {
     const { pose, left, right } = state, u = pass.loc;
     const angle = pose.h * Math.PI / 180;
@@ -254,9 +316,7 @@ export async function renderer(gl) {
     if (state.model) {
       gl.uniform4f(u.part, 0, 0, 0, 1);
       gl.uniform2f(u.roll, 1, 0);
-      gl.bindVertexArray(imported);
-      gl.drawArrays(gl.TRIANGLES, 0, state.model.vertices.length / 9);
-      gl.bindVertexArray(null);
+      imported.draw(u,0);
       return;
     }
     for (const part of parts) {
@@ -272,18 +332,25 @@ export async function renderer(gl) {
     gl.bindVertexArray(null);
   }
   return (state, camera) => {
-    const { goal, ribbon, progress } = state;
+    const { goal, ribbon, progress, field, pose } = state;
     const { width, height } = gl.canvas, u = main.loc;
     if (state.model !== uploaded) {
-      gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
-      gl.bufferData(gl.ARRAY_BUFFER, state.model?.vertices ?? 0, gl.STATIC_DRAW);
+      imported.upload(state.model?.vertices);
       uploaded = state.model;
+    }
+    if (field && layout !== field.name) {
+      const pieces = equipment(field);
+      fixed.upload(pieces.fixed);
+      glass.upload(pieces.glass);
+      cube.upload(pieces.cube);
+      layout = field.name;
     }
     if (state.shadows) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
       gl.viewport(0, 0, resolution, resolution);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       robot(depth, state);
+      solids(depth.loc, state);
     }
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -297,6 +364,17 @@ export async function renderer(gl) {
     gl.uniform3fv(u.forwardAxis, camera.forward);
     gl.uniform2f(u.lens, 2.5 * height / width, 2.5);
     gl.uniform1f(u.radius, camera.radius);
+    gl.uniform1f(u.boundary, field?.half ?? 0);
+    gl.uniform1f(u.beam, state.beam ? pose.range ?? 0 : 0);
+    gl.uniform1i(u.material, state.surface === 'carpet' ? 1 : state.surface === 'slick' ? 2 : 0);
+    gl.uniform1i(u.objects, field?.blocks.length ?? 0);
+    if (field) {
+      field.blocks.forEach((item,i) => {
+        const box = item.canPush ? pose.crate : item;
+        boxes.set([box.x, -box.y, box.width/2, box.length/2], i*4);
+      });
+      gl.uniform4fv(u['obstacles[0]'],boxes);
+    }
     gl.uniform3f(u.goal, goal?.x ?? 0, -(goal?.y ?? 0), goal ? 1 : 0);
     gl.uniform1i(u.shadowMap, 0);
     gl.uniform1i(u.shadows, state.shadows);
@@ -305,6 +383,7 @@ export async function renderer(gl) {
     gl.uniform2f(u.footprint, state.model ? state.model.width/2 : 17, state.model ? state.model.length/2 : 21.36);
     gl.uniform1f(u.progress, progress);
     robot(main, state);
+    solids(u, state);
     gl.uniform1i(u.kind, 1);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     if (ribbon.length && progress > 0) {
@@ -317,6 +396,14 @@ export async function renderer(gl) {
       }
       gl.drawArrays(gl.TRIANGLES, 0, ribbon.length / 3);
       gl.bindVertexArray(null);
+    }
+    if (field) {
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.depthMask(false);
+      glass.draw(u,5);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
     }
   };
 }

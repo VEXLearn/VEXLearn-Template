@@ -70,7 +70,15 @@ const signatures = new Map([
   ['Pistons.set', [1, 1]], ['Pistons2.set', [1, 1]]
 ]);
 
-export function interpret(source) {
+const readings = new Map([
+  ['Inertial.heading', ['', 'deg', 'degrees']],
+  ['DistanceSensor.isObjectDetected', ['']],
+  ['DistanceSensor.objectDistance', ['cm','mm','inches']],
+  ['LeftMotor_group.position', ['deg','degrees','turns','rev']],
+  ['RightMotor_group.position', ['deg','degrees','turns','rev']]
+]);
+
+export function interpret(source, apply, read) {
   const tokens = tokenize(source);
   const steps = [];
   let pos = 0, budget = 2000;
@@ -112,6 +120,19 @@ export function interpret(source) {
       expect(')');
       return { type: key === 'fabs' ? 'double' : arg.type, read: () => Math.abs(arg.read()) };
     }
+    if (accept('.')) {
+      const name = key + '.' + take().value;
+      const units = readings.get(name);
+      if (!units) fail(token, 'Unsupported sensor reading. See the command reference.');
+      expect('(');
+      const unit = peek().value === ')' ? '' : take().value;
+      if (!units.includes(unit)) fail(token, 'Check the unit for ' + name + '().');
+      expect(')');
+      return { type:name.endsWith('Detected') ? 'bool' : 'double', read: () => {
+        if (!read) fail(token,'Choose Physics mode to read a sensor.');
+        return read(name,unit,token);
+      }};
+    }
     if (scope.has(key)) return scope.get(key);
     fail(token, key ? 'Expected a number or a declared variable here. Check “' + key + '”.' : 'Missing a value at the end of the program.');
   }
@@ -131,7 +152,9 @@ export function interpret(source) {
       if (steps.length >= 500) fail(token, 'Stopped at 500 steps. Check the loop condition or use a shorter route.');
       const args = values();
       const variables = visible.map(([key, binding]) => [key, binding.type === 'bool' ? Boolean(binding.read()) : binding.read()]);
-      steps.push({ line: token.line, name, args, variables });
+      const step = { line: token.line, name, args, variables };
+      apply?.(step);
+      steps.push(step);
     };
   }
 
@@ -143,6 +166,7 @@ export function interpret(source) {
       if (!/^[A-Za-z_]\w*$/.test(key) || /^(int|bool|double|true|false|if|else|while|for|void|return|wait|move|turn|Pistons2?|sec|msec)$/.test(key)) {
         fail(id, 'Choose a variable name such as distance.');
       }
+      if (['Inertial','DistanceSensor','LeftMotor_group','RightMotor_group'].includes(key)) fail(id, 'Choose a name other than a device.');
       if (scope.has(key)) fail(id, 'This variable already exists. Assign a new value without the type.');
       if (scope.size >= 32) fail(id, 'Use at most 32 variables at a time.');
       expect('=');
@@ -225,6 +249,30 @@ export function interpret(source) {
         }
       };
     }
+    if (accept('LeftMotor_group') || accept('RightMotor_group')) {
+      expect('.');
+      const verb = take();
+      if (!['spin','stop'].includes(verb.value)) fail(verb, 'Use spin or stop for a drive command.');
+      const name = token.value + '.' + verb.value;
+      expect('(');
+      let args;
+      if (verb.value === 'spin') {
+        const dir = take();
+        if (!['forward','fwd','reverse','rev'].includes(dir.value)) fail(dir,'Use forward or reverse.');
+        expect(',');
+        const volts = expression();
+        expect(',');
+        expect('volt');
+        args = () => [dir.value.startsWith('f') ? 1 : -1, volts.read()];
+      } else {
+        const brake = take();
+        if (!['brake','coast'].includes(brake.value)) fail(brake,'Use brake or coast.');
+        args = () => [brake.value];
+      }
+      expect(')');
+      expect(';');
+      return action(token,name,args);
+    }
     if (accept('Pistons') || accept('Pistons2')) {
       expect('.');
       return command(token, token.value + '.' + take().value);
@@ -261,9 +309,15 @@ export function interpret(source) {
   return steps;
 }
 
+export function divisions(step) {
+  if (step.samples) return Math.max(1,Math.ceil((step.samples.length-1)/3));
+  return step.distance && step.delta ? Math.ceil(Math.abs(step.delta) / 5) : 1;
+}
+
 // Integrate distance along a straight line or a constant-curvature teaching arc.
 // The real template uses feedback, so a steering move has no unique predicted endpoint.
 export function poseAt(step, fraction) {
+  if (step.samples) return step.samples[Math.round((step.samples.length - 1)*fraction)];
   const pose = { ...step.from };
   const change = step.delta * fraction;
   if (step.distance) {
@@ -284,11 +338,10 @@ export function poseAt(step, fraction) {
   return pose;
 }
 
-export function plan(source, heading = 0) {
-  const steps = interpret(source);
-  if (!(heading >= 0 && heading < 360) || !Number.isFinite(heading)) fail(steps[0], 'Start between 0° and 359.99°.');
+export function plan(source, heading = 0, physics = null) {
+  if (!(heading >= 0 && heading < 360) || !Number.isFinite(heading)) fail({line:1}, 'Start between 0° and 359.99°.');
   let pose = { x: 0, y: 0, h: heading, piston: false, piston2: false };
-  for (const step of steps) {
+  function apply(step) {
     const { name, args } = step;
     const moving = name === 'move';
     step.from = pose;
@@ -320,7 +373,17 @@ export function plan(source, heading = 0) {
       if (ms < 0 || ms > 10000) fail(step, 'For playback, use waits between 0 and 10 seconds.');
       step.duration = ms;
     }
-    pose = step.to = poseAt(step, 1);
+    if (physics) {
+      physics.apply(step);
+      pose = step.to;
+    } else {
+      if (name.endsWith('.spin') || name.endsWith('.stop')) fail(step,'Choose Physics mode for individual drive motors.');
+      pose = step.to = poseAt(step, 1);
+    }
   }
-  return steps;
+  return interpret(source, apply, (name,unit,token) => {
+    if (physics) return physics.read(name,unit,token);
+    if (name === 'Inertial.heading') return pose.h;
+    fail(token,'Choose Physics mode for range and encoder readings.');
+  });
 }

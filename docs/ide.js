@@ -1,6 +1,7 @@
-import { plan, poseAt } from './route.js';
-import { field, format } from './field.js?v=3';
-import { cameraView } from './camera.js?v=3';
+import { plan, poseAt } from './route.js?v=4';
+import { field, format } from './field.js?v=4';
+import { cameraView } from './camera.js?v=4';
+import { drivetrain, practiceField, startPose } from './physics.js';
 import { robotSetup } from './robot.js';
 
 const scene = cameraView();
@@ -12,6 +13,9 @@ const get = id => document.getElementById(id);
 const source = get('source'), example = get('example'), heading = get('heading');
 const run = get('run'), step = get('step'), speed = get('speed');
 const ink = get('ink'), lines = get('lines'), status = get('status'), feedback = get('feedback');
+const mode = get('motion'), layout = get('layout'), surface = get('surface'), beam = get('show-beam');
+const parameters = [...document.querySelectorAll('.parameters input, .parameters select')];
+const options = [mode,layout,surface,...parameters];
 const examples = {
   first: {
     source: 'move(60, 0, 8);\nturn(90, 6);\nmove(20, 90, 6);',
@@ -41,16 +45,44 @@ const examples = {
     goal: { x: 0, y: 20 },
     task: 'Watch the front bar extend. Change the reverse distance to finish at (0, 20) cm.'
   },
-  free: { source: '', task: get('challenge').textContent }
+  driver: {
+    field: 'open',
+    source: 'int drive = 30;\nint steer = 34;\nint left = drive + steer;\nint right = drive - steer;\nif (abs(left) < 5) left = 0;\nif (abs(right) < 5) right = 0;\nLeftMotor_group.spin(forward, left * 0.12, volt);\nRightMotor_group.spin(forward, right * 0.12, volt);\nwait(500, msec);\nLeftMotor_group.stop(brake);\nRightMotor_group.stop(brake);\nwait(600, msec);',
+    task: 'Step through the right motor calculation. Change steer from 34 to 35. Which side gets a reverse voltage request?'
+  },
+  sensor: {
+    field: 'range', beam: true,
+    source: 'while (DistanceSensor.isObjectDetected() &&\n       DistanceSensor.objectDistance(cm) > 30) {\n  move(5, 0, 4);\n}\ndouble heading = Inertial.heading();',
+    task: 'Approach the blue barrier in short moves. Why can the final reading be under 30 cm? Try 2 cm moves.'
+  },
+  tuning: {
+    field: 'open', source: 'turn(90, 6);\ndouble reading = Inertial.heading();',
+    task: 'Run the turn. Under Drivetrain and sensors change Turn Kd from 1 to 5. Compare elapsed time and final heading.'
+  },
+  traction: {
+    field: 'open', source: 'move(100, 0, 8);\ndouble rotation = LeftMotor_group.position(deg);',
+    task: 'Predict the stopping point. Compare foam tile and carpet at 8 V, then reduce the limit to 4 V. Keep the start fixed.'
+  },
+  push: {
+    field: 'push', source: 'move(70, 0, 6);\nwait(300, msec);\nmove(-30, 0, 5);',
+    task: 'Push the gold cube, then reverse. Try a longer first move. What happens to the encoders when the cube meets the wall?'
+  },
+  gates: {
+    field: 'gates', goal: { x: 38, y: 115 },
+    source: 'move(40, 0, 5);\nturn(90, 5);\nmove(25, 0, 5);',
+    task: 'Clear the gate, turn right and finish within 10 cm of (38, 115) without contact. Adjust the route one change at a time.'
+  },
+  free: { source: '', field: 'practice', task: get('challenge').textContent }
 };
 
 const defaults = feedback.textContent;
 let steps = [], index = 0, elapsed = 0, frame = 0, lastTime = 0, draw;
-let current, goal;
+let current, goal, settings;
 const drafts = new Map();
 
 function remember() {
-  const draft = { text: source.value, heading: heading.value };
+  const draft = { text: source.value, heading: heading.value, beam: beam.checked,
+    options:Object.fromEntries(options.map(input => [input.id,input.value])) };
   drafts.set(current, draft);
   if (starter) return;
   try { sessionStorage.setItem('vex-ide.' + current, JSON.stringify(draft)); }
@@ -76,6 +108,18 @@ function openExample(name, restore = false) {
   source.setSelectionRange(source.value.length, source.value.length);
   source.scrollTop = source.scrollLeft = 0;
   heading.value = draft?.heading ?? item.heading ?? 0;
+  for (const input of options) {
+    const value = draft?.options?.[input.id];
+    if (typeof value === 'string') {
+      input.value = value;
+      if (input.validity.valid && input.value) continue;
+    }
+    if (input === mode) mode.value = item.field ? 'physics' : 'ideal';
+    else if (input === layout) layout.value = item.field || 'open';
+    else input.value = input.defaultValue ?? (input === surface ? 'tile' : '600');
+  }
+  beam.checked = draft?.beam ?? item.beam ?? false;
+  get('drivetrain').open = current === 'tuning';
   get('challenge').textContent = item.task;
   goal = item.goal;
   renderSource();
@@ -134,6 +178,7 @@ function controls() {
   run.setAttribute('aria-label', run.textContent);
   run.disabled = step.disabled = get('reset').disabled = false;
   get('count').textContent = steps.length ? '(' + index + ' of ' + steps.length + ')' : '';
+  get('csv').disabled = !index;
 }
 
 function stop() {
@@ -152,23 +197,43 @@ function reset() {
   status.textContent = 'Ready. Press Run or use Step to read one statement at a time.';
   get('watch').textContent = current === 'speed' ? 'speed = ?' : '';
   feedback.classList.remove('hit');
-  feedback.textContent = defaults;
-  draw = field([], goal, scene, model);
-  draw({ x: 0, y: 0, h: heading.validity.valid ? heading.valueAsNumber : 0 });
+  const h = heading.validity.valid ? heading.valueAsNumber : 0;
+  const physical = mode.value === 'physics';
+  for (const id of ['field-options','drivetrain','sensors','csv']) get(id).hidden = !physical;
+  document.querySelector('.workbench').classList.toggle('physical',physical);
+  settings = physical ? {
+    ...Object.fromEntries(parameters.map(input => [input.name || input.id,Number(input.value)])),
+    heading:h, model, beam:beam.checked,
+    field:practiceField(layout.value), surface:surface.value
+  } : null;
+  feedback.classList.remove('warning');
+  feedback.textContent = physical ? (settings.field.half*2) + ' cm field. ' +
+    (layout.value === 'practice' ? 'Push the gold cube. The red and blue blocks stay fixed.' :
+      'Distance measures from the front of the robot. Speed follows the center of the chassis.') : defaults;
+  draw = field([], goal, scene, model, settings);
+  draw(physical ? startPose(h,settings.field,model) : {x:0,y:0,h});
 }
 
 function prepare() {
   if (index < steps.length) return true;
   reset();
   if (!heading.reportValidity()) return false;
+  if (settings) {
+    const invalid = parameters.find(input => !input.validity.valid);
+    if (invalid) {
+      get('drivetrain').open = true;
+      invalid.reportValidity();
+      return false;
+    }
+  }
   try {
-    steps = plan(source.value, heading.valueAsNumber);
-    draw = field(steps, goal, scene, model);
+    steps = plan(source.value, heading.valueAsNumber, settings && drivetrain(settings));
+    draw = field(steps, goal, scene, model, settings);
     draw(steps[0].from);
     if (matchMedia('(max-width: 780px)').matches && get('position').getBoundingClientRect().bottom > innerHeight) {
       document.querySelector('.workspace').scrollIntoView({ block: 'start', behavior: 'instant' });
     }
-    if (steps.some(s => s.distance && s.delta)) feedback.textContent = 'A steering move draws an illustrative arc. Turn first to make the path straight.';
+    if (!settings && steps.some(s => s.distance && s.delta)) feedback.textContent = 'A steering move draws an illustrative arc. Turn first to make the path straight.';
     return true;
   } catch (error) {
     if (!error.line) throw error;
@@ -180,6 +245,10 @@ function prepare() {
 
 function describe(s) {
   const { name, args, variables } = s;
+  if (name.endsWith('.spin')) return (name.startsWith('Left') ? 'Left' : 'Right') + ' motor request ' + format(args[0]*args[1]) + ' V';
+  if (name.endsWith('.stop')) return (name.startsWith('Left') ? 'Left' : 'Right') + ' motors ' + args[0];
+  if (s.samples && name === 'turn') return 'Turn toward ' + format(args[0]) + '° at a limit of ' + format(s.volts) + ' V';
+  if (s.samples && name === 'move') return 'Request ' + format(args[0]) + ' cm at a limit of ' + format(s.volts) + ' V';
   if (name === 'turn') return 'Turn to ' + format(s.to.h) + '° (' + format(s.delta) + '° change)';
   if (name === 'move') return 'Move ' + format(s.distance) + ' cm at a limit of ' + format(s.volts) + ' V';
   if (name === 'wait') return 'Wait ' + format(args[0]) + ' ' + args[1];
@@ -195,24 +264,42 @@ function begin(s) {
     key + ' = ' + (typeof value === 'boolean' ? value : format(value))).join(', ');
 }
 
+function outcome(s) {
+  const parts = [];
+  if (s.contact) parts.push('Contact with ' + s.contact + '.');
+  if (s.timeout) parts.push('Timed out.');
+  if (s.pushed) parts.push('Cube pushed.');
+  if (s.brakeAt && s.name === 'move' && !s.contact) {
+    const roll = Math.hypot(s.to.x-s.brakeAt.x, s.to.y-s.brakeAt.y);
+    parts.push(format(roll) + ' cm after braking began.');
+  }
+  if (s.name === 'turn') parts.push('Finished at ' + format(s.to.h) + '°.');
+  return parts.join(' ');
+}
+
 function finish(s) {
   draw(s.to, s, 1);
   const row = get('trace').insertRow();
-  for (const value of [index + 1, s.line, describe(s), format(s.to.x), format(s.to.y), format(s.to.h) + '°']) {
-    row.insertCell().textContent = value;
+  const values = [index+1, s.line, describe(s), format(s.to.x), format(s.to.y), format(s.to.h) + '°'];
+  if (settings) {
+    const result = outcome(s);
+    values.push(s.to.seconds.toFixed(2), s.to.range === null ? 'No reading' : format(s.to.range), format(s.to.gyro) + '°', result);
+    if (result && !feedback.classList.contains('warning')) feedback.textContent = 'Line ' + s.line + '. ' + result;
+    if (s.contact || s.timeout) feedback.classList.add('warning');
   }
+  for (const value of values) row.insertCell().textContent = value;
   index++;
   elapsed = 0;
   if (index >= steps.length) {
     stop();
     status.textContent = 'Finished. Line ' + s.line + '. ' + describe(s) + '.';
-    if (goal) {
+    if (goal && !feedback.classList.contains('warning')) {
       const error = Math.hypot(s.to.x - goal.x, s.to.y - goal.y);
-      const hit = error < .01;
+      const hit = settings ? error <= 10 : error < .01;
       feedback.classList.toggle('hit', hit);
       feedback.textContent = (hit ? 'On target.' : format(error) + ' cm from the marker.') +
-        (steps.some(a => a.distance && a.delta) ? ' This route uses an illustrative steering arc.' : '');
-    } else if (current === 'loop') {
+        (!settings && steps.some(a => a.distance && a.delta) ? ' This route uses an illustrative steering arc.' : '');
+    } else if (!settings && current === 'loop') {
       feedback.textContent = Math.hypot(s.to.x, s.to.y) < .01 && s.to.h === 0 ?
         'Back at the start facing up. Check the log for four equal sides and four right turns.' :
         'Compare the final position and heading with (0, 0) and 0°.';
@@ -231,7 +318,7 @@ function play(now) {
     if (elapsed + remaining < s.duration) {
       elapsed += remaining;
       const t = elapsed / s.duration;
-      const fraction = t * t * (3 - 2 * t);
+      const fraction = s.samples ? t : t * t * (3 - 2 * t);
       draw(poseAt(s, fraction), s, fraction);
       break;
     }
@@ -270,6 +357,15 @@ source.addEventListener('scroll', () => {
   syncScroll();
 });
 heading.addEventListener('input', () => { remember(); reset(); });
+for (const input of [...options,beam]) input.addEventListener('input', () => {
+  remember();
+  reset();
+});
+get('factory').addEventListener('click', () => {
+  for (const input of parameters) input.value = input.defaultValue ?? '600';
+  remember();
+  reset();
+});
 source.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
     e.preventDefault();
@@ -291,12 +387,24 @@ document.querySelectorAll('[data-code]').forEach(button => button.addEventListen
   const row = parseFloat(getComputedStyle(source).lineHeight);
   source.scrollTop = Math.max(0, source.value.slice(0, source.selectionEnd).split('\n').length * row + 12 - source.clientHeight);
 }));
-get('save').addEventListener('click', () => {
+function download(contents, type, extension) {
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([source.value], { type: 'text/plain' }));
-  link.download = 'VEXLearn-' + current + '.cpp';
+  link.href = URL.createObjectURL(new Blob([contents], {type}));
+  link.download = 'VEXLearn-' + current + '.' + extension;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+get('save').addEventListener('click', () => download(source.value,'text/plain','cpp'));
+get('csv').addEventListener('click', () => {
+  const rows = ['Step,Line,Seconds,X_cm,Y_cm,Heading_deg,Inertial_deg,Range_cm,Speed_cm_s,Left_deg,Right_deg,Left_V,Right_V,Contact,Cube_X_cm,Cube_Y_cm'];
+  for (let i=0; i<index; i++) {
+    const step = steps[i];
+    for (const p of step.samples) {
+      const data = [i+1,step.line,p.seconds,p.x,p.y,p.h,p.gyro,p.range,p.velocity,p.encoderL,p.encoderR,p.voltsL,p.voltsR,p.contact,p.crate?.x,p.crate?.y];
+      rows.push(data.map(value => typeof value === 'number' ? format(value) : value).join(','));
+    }
+  }
+  download(rows.join('\r\n'),'text/csv','csv');
 });
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) speed.value = '0';
 get('present').addEventListener('click', () => {
