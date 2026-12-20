@@ -181,7 +181,7 @@
         </ul>
 
         <h3 id="setup-checklist">Robot Setup Checklist</h3>
-        <p>Click each step to mark it complete as you go:</p>
+        <p>Check the <a href="vex-concepts.html#motors">motor cartridge settings</a> and the <a href="vex-concepts.html#gear-ratio">external gear ratio</a> separately. Click each step as you finish it.</p>
 
         <div class="checklist-progress">
           <div class="checklist-progress-bar">
@@ -193,11 +193,11 @@
         <ul class="checklist">
           <li>
             <div class="check-box"></div>
-            <span class="check-text">Go to <code>vex.h</code> and change <code>wheel_2r</code> to your wheel diameter</span>
+            <span class="check-text">In <code>vex.h</code>, set <code>wheel_2r</code> to your wheel diameter in inches</span>
           </li>
           <li>
             <div class="check-box"></div>
-            <span class="check-text">In <code>robotConfig.cpp</code>: add/remove motors with correct gear ratio, port, and direction</span>
+            <span class="check-text">Match each motor in <code>robotConfig.cpp</code> to its port, direction and cartridge, if fitted</span>
           </li>
           <li>
             <div class="check-box"></div>
@@ -217,7 +217,7 @@
           </li>
           <li>
             <div class="check-box"></div>
-            <span class="check-text">In <code>movement.cpp</code>: update the gear ratio in the move function (default is 4/3)</span>
+            <span class="check-text">In <code>movement.cpp</code>, set the factor in <code>move()</code> to motor shaft turns per wheel turn (4/3 is a placeholder)</span>
           </li>
           <li>
             <div class="check-box"></div>

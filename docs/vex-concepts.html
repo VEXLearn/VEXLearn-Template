@@ -42,8 +42,8 @@
         <li><a href="#downloading">Downloading Software</a></li>
         <li><a href="#oop">OOP &amp; VEX Objects</a></li>
         <li><a href="#ports">How Ports Work</a></li>
-        <li><a href="#gear-ratio">Gear Ratio and Software</a></li>
-        <li><a href="#motors">6-Watt vs. 12-Watt Motors</a></li>
+        <li><a href="#gear-ratio">Motor and wheel turns</a></li>
+        <li><a href="#motors">Motors and cartridges</a></li>
         <li><a href="#threads">VEX Threads</a></li>
         <li><a href="#pid">PID Controller</a></li>
         <li class="toc-sub"><a href="#integral-windup">Integral Windup</a></li>
@@ -126,7 +126,7 @@ myRobot.move();</code></pre>
         <pre><code class="language-cpp">brain Brain;
 controller Controller1 = controller(primary);
 
-// 12W motor on PORT1, 6:1 gear ratio, reversed
+// 11 W motor on PORT1, blue 6:1 cartridge, reversed
 motor Motor = motor(PORT1, ratio6_1, true);
 
 // Inertial sensor on PORT6
@@ -174,51 +174,34 @@ Brain.ThreeWirePort.H</code></pre>
       </div>
 
       <!-- Gear Ratio -->
-      <h2 id="gear-ratio">How Gear Ratio Affects Software</h2>
-      <p>Gear ratio matters in the <code>move()</code> function and in motor initialization. It is used to calculate accurate distances. Always confirm the gear ratio with your builder.</p>
+      <h2 id="gear-ratio">Gear ratios and wheel turns</h2>
+      <p>A gear with <strong>36 teeth</strong> on the motor shaft drives a gear with <strong>48 teeth</strong> on the wheel axle. The motor shaft turns once. How far does the wheel turn?</p>
+      <details class="answer">
+        <summary>Check the wheel angle</summary>
+        <p><strong>270°.</strong> The motor gear moves 36 teeth past the contact point. That covers 36 of the wheel gear’s 48 teeth, or three quarters of a turn. The gears turn in opposite directions.</p>
+        <p>For a full wheel turn, work backwards. The motor shaft must turn 48 ÷ 36 = 4/3 of a revolution, or <strong>480°</strong>.</p>
+      </details>
+      <p>In <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp#L132-L135"><code>movement.cpp</code></a>, <code>move()</code> converts distance to wheel turns, then to motor degrees. Its factor of <strong>4/3</strong> means motor shaft turns per wheel turn. It fits this example. Direct drive uses 1. Check your actual gearing before tuning.</p>
+      <p><strong>Try swapping the gears.</strong> With 48 teeth on the motor and 36 on the wheel, how far does the motor shaft turn for one wheel turn?</p>
+      <details class="answer">
+        <summary>Check the motor angle</summary>
+        <p>360° × 36 ÷ 48 = <strong>270°</strong>. This time the smaller gear is on the wheel axle, so the motor needs less than a full turn.</p>
+      </details>
 
-      <div class="code-block">
-        <div class="code-block-header"><span class="code-lang">C++ - Motor initialization with gear ratio</span><button class="copy-btn">Copy</button></div>
-        <pre><code class="language-cpp">// 12W motor with 6:1 internal gear ratio
-motor Motor = motor(PORT1, ratio6_1, false);
-// ratio6_1  = 600 RPM green cartridge
-// ratio18_1 = 200 RPM red cartridge
-// ratio36_1 = 100 RPM blue cartridge
-
-// In movement.cpp - set to match your physical gear ratio
-// Default is 4/3 - replace with your actual ratio
-double gearRatio = 4.0 / 3.0;</code></pre>
+      <h2 id="motors">V5 motors and gear cartridges</h2>
+      <p>The cartridge sits <strong>inside the motor</strong>. The VEXLearn template specifies it in <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/robotConfig.cpp#L70-L77"><code>robotConfig.cpp</code></a>. Changing a cartridge leaves the external gears between the motor shaft and wheel unchanged.</p>
+      <p>For an <strong>11 W V5 Smart Motor</strong>, match the installed cartridge to its <a href="https://api.vex.com/v5/home/cpp/Motors_and_MotorControllers/motor_and_motor_group.html">C++ gear setting</a>. The <a href="https://www.vexrobotics.com/276-4840.html">rated speeds</a> are for the motor shaft.</p>
+      <div class="table-container" tabindex="0" role="region" aria-label="V5 motor cartridge settings">
+        <table>
+          <thead><tr><th scope="col">Cartridge</th><th scope="col">C++ setting</th><th scope="col">RPM</th></tr></thead>
+          <tbody>
+            <tr><td>Blue 6:1</td><td><code>ratio6_1</code></td><td>600</td></tr>
+            <tr><td>Green 18:1</td><td><code>ratio18_1</code></td><td>200</td></tr>
+            <tr><td>Red 36:1</td><td><code>ratio36_1</code></td><td>100</td></tr>
+          </tbody>
+        </table>
       </div>
-
-      <!-- 6-Watt vs. 12-Watt Motors -->
-      <h2 id="motors">6-Watt vs. 12-Watt Motors</h2>
-      <p>The only software difference between 6W and 12W motors is how they're initialized:</p>
-
-      <div class="reference-comparison">
-        <div>
-          <h3>6-watt motors</h3>
-          <ul>
-            <li>No internal gear cartridge</li>
-            <li>No gear ratio argument in initialization</li>
-            <li>Fixed RPM</li>
-          </ul>
-        </div>
-        <div>
-          <h3>12-watt motors</h3>
-          <ul>
-            <li>Has swappable gear cartridge</li>
-            <li>Requires gear ratio argument (<code>ratio6_1</code>, etc.)</li>
-            <li>Both deliver up to 12V output</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="callout info">
-        <span class="callout-icon" aria-hidden="true">&#9432;</span>
-        <div class="callout-content">
-          <p>Both motor types deliver 12 volts at full power, so there is no difference in your voltage-based control code.</p>
-        </div>
-      </div>
+      <p>The <a href="https://www.vexrobotics.com/276-4842.html">5.5 W Smart Motor</a> has fixed gearing. The template’s <code>FrontMotor</code> example uses just the port and direction. <a href="#practice">Try reading a motor configuration</a>.</p>
 
       <!-- Threads -->
       <h2 id="threads">VEX Threads</h2>
@@ -448,11 +431,11 @@ Motor.spin(forward, 200, rpm);  // locks to 200 RPM</code></pre>
       <section class="practice" aria-labelledby="practice">
         <h2 id="practice">Practice: Read a motor configuration</h2>
         <div class="code-block"><pre><code class="language-cpp">motor LeftMotor1 = motor(PORT1, ratio6_1, true);</code></pre></div>
-        <p><strong>Worked example.</strong> In the template, <code>LeftMotor1</code> uses Smart Port 1 and a 6:1 motor cartridge. The final <code>true</code> reverses its direction in software.</p>
-        <p><strong>Your turn.</strong> If you move only this motor's cable to Smart Port 4, which argument changes?</p>
+        <p><strong>Worked example.</strong> In the template, <code>LeftMotor1</code> uses Smart Port 1 and a blue 6:1 cartridge. The final <code>true</code> reverses its direction in software.</p>
+        <p><strong>Your turn.</strong> If you move this cable to an unused Smart Port 11, which argument changes?</p>
         <details class="answer">
           <summary>Reveal the answer</summary>
-          <p>Change <code>PORT1</code> to <code>PORT4</code> in <code>robotConfig.cpp</code>. The cartridge and direction stay the same.</p>
+          <p>Change <code>PORT1</code> to <code>PORT11</code> in <code>robotConfig.cpp</code>. The cartridge and direction stay the same.</p>
         </details>
       </section>
 
