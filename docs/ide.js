@@ -1,12 +1,21 @@
 import { plan, poseAt } from './route.js';
-import { field, format } from './field.js';
+import { field, format } from './field.js?v=2';
+import { cameraView } from './camera.js';
+
+const scene = cameraView();
+const params = new URL(location.href).searchParams;
+const starter = params.get('starter') === '1';
 
 const get = id => document.getElementById(id);
 const source = get('source'), example = get('example'), heading = get('heading');
 const run = get('run'), step = get('step'), speed = get('speed');
 const ink = get('ink'), lines = get('lines'), status = get('status'), feedback = get('feedback');
 const examples = {
-  first: { source: source.defaultValue, goal: { x: 60, y: 60 }, task: get('challenge').textContent },
+  first: {
+    source: 'move(60, 0, 8);\nturn(90, 6);\nmove(20, 90, 6);',
+    goal: { x: 60, y: 60 },
+    task: 'Run the route, then change one distance to reach the green marker at (60, 60) cm.'
+  },
   turns: {
     source: 'move(40, 0, 6);\nturn(90, 6);\nmove(40, 0, 6);\nturn(90, 6);\nmove(40, 0, 6);',
     task: 'Which way does the robot face after line 4? Change one heading to finish at (40, 0) cm.',
@@ -30,10 +39,10 @@ const examples = {
     goal: { x: 0, y: 20 },
     task: 'Watch the front bar extend. Change the reverse distance to finish at (0, 20) cm.'
   },
-  free: { source: '', task: 'Write a route of your own. Insert a command below the editor or start typing.' }
+  free: { source: '', task: get('challenge').textContent }
 };
 
-const defaults = 'The red arrow points forward. Up is 0° and right is 90°.';
+const defaults = feedback.textContent;
 let steps = [], index = 0, elapsed = 0, frame = 0, lastTime = 0, draw;
 let current, goal;
 const drafts = new Map();
@@ -41,16 +50,22 @@ const drafts = new Map();
 function remember() {
   const draft = { text: source.value, heading: heading.value };
   drafts.set(current, draft);
+  if (starter) return;
   try { sessionStorage.setItem('vex-ide.' + current, JSON.stringify(draft)); }
   catch { get('draft-note').textContent = 'Browser storage unavailable. Save a copy before leaving this page.'; }
 }
 
 function openExample(name, restore = false) {
-  current = Object.hasOwn(examples, name) ? name : 'first';
+  current = Object.hasOwn(examples, name) ? name : 'free';
+  get('restore').textContent = current === 'free' ? 'Clear editor' : 'Restore example';
   const item = examples[current];
   example.value = current;
+  get('starter').href = 'ide.html?example=' + current + '&starter=1';
+  get('copied').textContent = '';
+  if (starter) get('draft-note').textContent = 'Class copy. Changes last until you leave the page. Save a copy to keep your code.';
+  if (!restore) scene.example(current);
   let draft = drafts.get(current);
-  if (!draft) {
+  if (!draft && !starter) {
     try { draft = JSON.parse(sessionStorage.getItem('vex-ide.' + current)); }
     catch { draft = null; }
   }
@@ -100,9 +115,10 @@ function mark(line, error = false) {
   source.setAttribute('aria-invalid', String(error));
   status.classList.toggle('error', error);
   if (line) {
-    const top = (line - 1) * 24 + parseFloat(getComputedStyle(source).paddingTop);
+    const row = parseFloat(getComputedStyle(source).lineHeight);
+    const top = (line - 1) * row + parseFloat(getComputedStyle(source).paddingTop);
     lines.children[line - 1].className = error ? 'mistake' : 'active';
-    if (top < source.scrollTop || top + 24 > source.scrollTop + source.clientHeight) {
+    if (top < source.scrollTop || top + row > source.scrollTop + source.clientHeight) {
       source.scrollTop = Math.max(0, top - source.clientHeight / 2);
     }
     ink.style.setProperty('--mark-color', error ? '#fbe2e2' : '#fff2bf');
@@ -132,10 +148,10 @@ function reset() {
   mark(0);
   get('trace').replaceChildren();
   status.textContent = 'Ready. Press Run or use Step to read one statement at a time.';
-  get('watch').textContent = '';
+  get('watch').textContent = current === 'speed' ? 'speed = ?' : '';
   feedback.classList.remove('hit');
   feedback.textContent = defaults;
-  draw = field([], goal);
+  draw = field([], goal, scene);
   draw({ x: 0, y: 0, h: heading.validity.valid ? heading.valueAsNumber : 0 });
 }
 
@@ -145,7 +161,7 @@ function prepare() {
   if (!heading.reportValidity()) return false;
   try {
     steps = plan(source.value, heading.valueAsNumber);
-    draw = field(steps, goal);
+    draw = field(steps, goal, scene);
     draw(steps[0].from);
     if (matchMedia('(max-width: 780px)').matches && get('position').getBoundingClientRect().bottom > innerHeight) {
       document.querySelector('.workspace').scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -237,12 +253,13 @@ step.addEventListener('click', () => {
 });
 get('reset').addEventListener('click', reset);
 get('restore').addEventListener('click', () => {
-  if (source.value !== examples[current].source && !confirm('Replace the code in this example with its original version?')) return;
+  const message = current === 'free' ? 'Clear your route code from this tab?' : 'Replace the code in this example with its original version?';
+  if (source.value !== examples[current].source && !confirm(message)) return;
   openExample(current, true);
 });
 example.addEventListener('change', () => {
   openExample(example.value);
-  history.replaceState(null, '', '?example=' + current);
+  history.replaceState(null, '', '?example=' + current + (starter ? '&starter=1' : ''));
 });
 source.addEventListener('input', () => { renderSource(); remember(); reset(); });
 source.addEventListener('scroll', () => {
@@ -269,7 +286,8 @@ document.querySelectorAll('[data-code]').forEach(button => button.addEventListen
   source.setRangeText(extra, at, at, 'end');
   source.dispatchEvent(new Event('input'));
   source.focus();
-  source.scrollTop = Math.max(0, source.value.slice(0, source.selectionEnd).split('\n').length * 24 + 12 - source.clientHeight);
+  const row = parseFloat(getComputedStyle(source).lineHeight);
+  source.scrollTop = Math.max(0, source.value.slice(0, source.selectionEnd).split('\n').length * row + 12 - source.clientHeight);
 }));
 get('save').addEventListener('click', () => {
   const link = document.createElement('a');
@@ -279,4 +297,21 @@ get('save').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 });
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) speed.value = '0';
-openExample(new URL(location.href).searchParams.get('example'));
+get('present').addEventListener('click', () => {
+  const enabled = document.querySelector('.workbench').classList.toggle('present');
+  get('present').setAttribute('aria-pressed', String(enabled));
+  get('present').textContent = enabled ? 'Exit class view' : 'Class view';
+  const active = lines.querySelector('span[class]');
+  if (active) mark(Number(active.textContent), active.classList.contains('mistake'));
+  syncScroll();
+});
+get('copy-starter').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(get('starter').href);
+    get('copied').textContent = 'Starter link copied.';
+  } catch {
+    get('copied').textContent = 'Copy the address from the clean example link.';
+    get('starter').focus();
+  }
+});
+openExample(params.get('example'));

@@ -7,7 +7,7 @@ const translate = (x, y) => 'translate(' + x + ' ' + y + ')';
 const divisions = step => step.distance && step.delta ? Math.ceil(Math.abs(step.delta) / 5) : 1;
 
 // Fit the full route, including the inside of curved moves, before the first frame.
-export function field(steps, goal) {
+export function field(steps, goal, scene) {
   let left = 0, right = 0, top = 0, bottom = 0;
   function include(point) {
     left = Math.min(left, point.x);
@@ -33,6 +33,7 @@ export function field(steps, goal) {
   grid.setAttribute('height', size);
   byId('square').setAttribute('d', 'M' + size + ' 0H0V' + size);
   byId('grid-size').textContent = spacing.toLocaleString('en-US') + ' cm per square';
+  scene.route(steps, goal, { left, right, top, bottom });
   byId('x-axis').setAttribute('transform', translate(0, y0));
   byId('y-axis').setAttribute('transform', translate(x0, 0));
   byId('origin').setAttribute('transform', translate(x0, y0));
@@ -63,6 +64,7 @@ export function field(steps, goal) {
   const robot = byId('robot'), position = byId('position');
 
   function draw(pose, step = null, fraction = 0) {
+    scene.pose(pose, step, fraction);
     if (step?.distance) {
       let active = path;
       const n = divisions(step);

@@ -1,0 +1,286 @@
+// The website ships one self-contained GLB. Its four meshes use the same
+// interleaved position, normal and color layout and 16-bit triangle indices.
+async function drivebase(gl) {
+  const response = await fetch(new URL('images/drivebase.glb', import.meta.url));
+  if (!response.ok) throw new Error('Drivebase unavailable');
+  const data = await response.arrayBuffer();
+  const header = new DataView(data);
+  const length = header.getUint32(12, true);
+  if (header.getUint32(0, true) !== 0x46546c67 || header.getUint32(4, true) !== 2 ||
+      header.getUint32(8, true) !== data.byteLength || length > data.byteLength - 28) {
+    throw new Error('Invalid drivebase');
+  }
+  const file = JSON.parse(new TextDecoder().decode(new Uint8Array(data, 20, length)));
+  function buffer(accessor, target) {
+    const view = file.bufferViews[accessor.bufferView];
+    const bytes = new Uint8Array(data, 28 + length + view.byteOffset, view.byteLength);
+    gl.bindBuffer(target, gl.createBuffer());
+    gl.bufferData(target, bytes, gl.STATIC_DRAW);
+  }
+  const meshes = file.meshes.map(mesh => {
+    const { attributes, indices } = mesh.primitives[0];
+    const positions = file.accessors[attributes.POSITION], elements = file.accessors[indices];
+    if (file.bufferViews[positions.bufferView].byteStride !== 28 || elements.componentType !== gl.UNSIGNED_SHORT) {
+      throw new Error('Unsupported drivebase mesh');
+    }
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    buffer(positions, gl.ARRAY_BUFFER);
+    buffer(elements, gl.ELEMENT_ARRAY_BUFFER);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 12);
+    gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 28, 24);
+    for (let i = 0; i < 3; i++) gl.enableVertexAttribArray(i);
+    return { vao, count: elements.count };
+  });
+  gl.bindVertexArray(null);
+  return file.nodes.map(node => ({
+    ...meshes[node.mesh], name: node.name,
+    offset: node.translation.map(v => v * 100), flip: node.rotation ? -1 : 1,
+    wheel: node.name.startsWith('Wheel.')
+  }));
+}
+
+const vertex = `
+precision highp float;
+layout(location=0) in vec3 position;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec4 color;
+uniform vec4 part;
+uniform vec2 roll, heading;
+uniform vec3 base, eye, rightAxis, upAxis, forwardAxis;
+uniform vec2 lens;
+uniform float radius;
+uniform int kind;
+out vec3 world, norm, paint, lightCoord;
+out float segment;
+const vec3 sun = normalize(vec3(-0.56, 1.0, 0.43));
+vec3 yaw(vec3 p) {
+  return vec3(heading.x * p.x - heading.y * p.z, p.y, heading.y * p.x + heading.x * p.z);
+}
+vec3 local(vec3 p) {
+  p.xz *= part.w;
+  p.yz = mat2(roll.x, roll.y, -roll.y, roll.x) * p.yz;
+  return p;
+}
+void main() {
+  if (kind == 0) {
+    world = base + yaw(local(100.0 * position) + part.xyz);
+    norm = yaw(local(normal));
+    paint = color.rgb;
+  } else if (kind == 1) {
+    vec2 v = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 2.0 - 1.0;
+    world = vec3(eye.x + v.x * radius * 12.0, 0.0, eye.z + v.y * radius * 12.0);
+  } else {
+    world = vec3(position.x, radius * 0.00065, position.y);
+    segment = position.z;
+  }
+  vec3 p = world - base;
+  vec3 sx = normalize(cross(vec3(0.0,1.0,0.0), sun));
+  lightCoord = vec3(dot(p,sx), dot(p,cross(sun,sx)), -dot(p,sun)) / 43.0;
+#ifdef DEPTH
+  gl_Position = vec4(lightCoord, 1.0);
+#else
+  vec3 d = world - eye;
+  float z = dot(d, forwardAxis);
+  gl_Position = vec4(vec2(dot(d,rightAxis),dot(d,upAxis)) * lens,
+                     z * 1.00334 - 0.040067 * radius, z);
+#endif
+}
+`;
+
+const fragment = `
+precision highp float;
+precision highp int;
+precision highp sampler2DShadow;
+in vec3 world, norm, paint, lightCoord;
+in float segment;
+uniform vec3 base, eye;
+uniform vec2 heading;
+uniform int kind;
+uniform float radius, progress;
+uniform vec3 goal;
+uniform bool shadows, showGrid;
+uniform sampler2DShadow shadowMap;
+out vec4 outColor;
+const vec3 sun = normalize(vec3(-0.56, 1.0, 0.43));
+float shade(vec3 n) {
+  if (!shadows) return 1.0;
+  vec3 q = lightCoord * 0.5 + 0.5;
+  if (any(lessThan(q,vec3(0.005))) || any(greaterThan(q,vec3(.995)))) return 1.0;
+  q.z -= 0.001 + 0.002 * (1.0 - max(dot(n, sun),0.0));
+  vec3 a = vec3(.00115,0,0), b = a.yxz;
+  return .25 * (texture(shadowMap, q + a) + texture(shadowMap, q - a)
+              + texture(shadowMap, q + b) + texture(shadowMap, q - b));
+}
+float band(float dist, float halfWidth, float aa) {
+  return 1.0 - smoothstep(halfWidth-aa, halfWidth+aa, abs(dist));
+}
+vec3 floorColor() {
+  vec2 p = world.xz;
+  float aa = max(length(fwidth(p)) * .43, .026);
+  vec2 tile = abs(mod(p + 30.0,60.0) - 30.0);
+  vec2 grid = abs(mod(p + 10.0,20.0) - 10.0);
+  float seam = min(tile.x, tile.y);
+  float light = shade(vec3(0,1,0));
+  float fleck = fract(sin(dot(floor(p*4.0),vec2(12.98,78.23))) * 437.54);
+  vec3 c = vec3(.825,.854,.872) + (fleck-.5)*.035;
+  if (showGrid) {
+    c -= .08 * band(min(grid.x, grid.y), .12, aa);
+    c -= .14 * band(seam,.20,aa);
+    c += .06 * band(seam-.36,.12,aa);
+    c = mix(c,vec3(.97),band(min(abs(p.x),abs(p.y)),.55,aa));
+  }
+  // A practice mat. Edge tape is a scale reference, not a physical boundary.
+  vec3 tape = p.x < 0.0 ? vec3(.72,.22,.23) : vec3(.16,.39,.63);
+  c = mix(c,tape,band(abs(p.x)-117.0,1.5,aa) * (1.0-smoothstep(115.0,118.0,abs(p.y))));
+  c = mix(c,vec3(.99),band(abs(p.y)-117.0,1.5,aa) * (1.0-smoothstep(117.0,118.0,abs(p.x))));
+  float r = length(p-goal.xy);
+  if (goal.z > 0.0) {
+    c = mix(c,vec3(.69,.87,.71),band(r,12.0,aa));
+    c = mix(c,vec3(.065,.45,.238),max(max(band(r-11.5,.82,aa),band(r-6.3,.7,aa)),band(r,1.7,aa)));
+  }
+  c = mix(c,vec3(.15,.32,.49),band(length(p)-3.7,.64,aa));
+  vec2 q = p - base.xz;
+  vec2 v = abs(vec2(dot(q,heading),dot(q,vec2(-heading.y,heading.x))));
+  float contact = exp(-.16*length(max(v-vec2(12.7,16.5),vec2(0))));
+  float wheel = exp(-.62*length(vec2(max(0.0,abs(v.x-15.24)-1.6),
+    min(abs(v.y-11.43),v.y))));
+  c *= (.68 + .32 * light) * (1.0-.33*contact-.4*wheel);
+  return mix(c, vec3(.86,.9,.93), smoothstep(1.6,4.3,length(world-eye)/radius));
+}
+void main() {
+  vec3 rgb;
+  if (kind == 1) {
+    rgb = floorColor();
+  } else if (kind == 2) {
+    if (segment > progress) discard;
+    rgb = vec3(.08,.36,.64) * (.75 + .25 * shade(vec3(0,1,0)));
+  } else {
+    vec3 n = normalize(norm);
+    vec3 v = normalize(eye - world);
+    float diffuse = max(0.0,dot(n,sun));
+    float direct = shade(n);
+    float sky = .39 + .21*n.y + .09*n.x;
+    float occlusion = .74 + .26*smoothstep(0.0,8.0,world.y);
+    float shine = smoothstep(.09,.38,paint.b);
+    vec3 lit = paint * (sky*occlusion + .83 * diffuse * direct);
+    float spec = pow(max(0.0,dot(n,normalize(v+sun))),mix(24.0,52.0,shine));
+    lit += vec3(.92,.96,1.0) * spec * direct * (.08 + .32*shine);
+    float rim = pow(1.0-max(0.0,dot(n,v)),3.0);
+    lit += vec3(.62,.79,1.0)*rim*(.025+.22*shine);
+    rgb = pow(max(lit,vec3(0)),vec3(1.0/2.2));
+  }
+  outColor = vec4(rgb,1.0);
+}
+`;
+
+function program(gl, depth) {
+  const handle = gl.createProgram();
+  function attach(type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, '#version 300 es\n' + (depth ? '#define DEPTH\n' : '') + source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(handle, shader);
+    gl.deleteShader(shader);
+  }
+  attach(gl.VERTEX_SHADER, vertex);
+  attach(gl.FRAGMENT_SHADER, depth ? 'void main() {}' : fragment);
+  gl.linkProgram(handle);
+  if (!gl.getProgramParameter(handle, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(handle));
+  const loc = {};
+  for (let i = 0; i < gl.getProgramParameter(handle, gl.ACTIVE_UNIFORMS); i++) {
+    const { name } = gl.getActiveUniform(handle, i);
+    loc[name] = gl.getUniformLocation(handle, name);
+  }
+  return { handle, loc };
+}
+
+export async function renderer(gl) {
+  const parts = await drivebase(gl);
+  const depth = program(gl, true), main = program(gl, false);
+  const map = gl.createTexture(), framebuffer = gl.createFramebuffer();
+  const resolution = 768;
+  gl.bindTexture(gl.TEXTURE_2D, map);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, resolution, resolution);
+  for (const [key, value] of [
+    [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL],
+    [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+    [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]
+  ]) gl.texParameteri(gl.TEXTURE_2D, key, value);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, map, 0);
+  gl.drawBuffers([gl.NONE]);
+  gl.readBuffer(gl.NONE);
+  if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('No depth buffer');
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.enable(gl.DEPTH_TEST);
+  const trail = gl.createVertexArray(), path = gl.createBuffer();
+  gl.bindVertexArray(trail);
+  gl.bindBuffer(gl.ARRAY_BUFFER, path);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  gl.enableVertexAttribArray(0);
+  gl.bindVertexArray(null);
+  let lastTrail;
+  function robot(pass, state) {
+    const { pose, left, right } = state, u = pass.loc;
+    const angle = pose.h * Math.PI / 180;
+    gl.useProgram(pass.handle);
+    gl.uniform1i(u.kind, 0);
+    gl.uniform3f(u.base, pose.x, 0, -pose.y);
+    gl.uniform2f(u.heading, Math.cos(angle), Math.sin(angle));
+    for (const part of parts) {
+      const [x,y,z] = part.offset;
+      const spin = part.wheel ? (x < 0 ? left : right) : 0;
+      const extended = part.name === 'Front bar' && pose.piston ? -5 :
+        part.name === 'Rear bar' && pose.piston2 ? 5 : 0;
+      gl.uniform4f(u.part, x, y, z + extended, part.flip);
+      gl.uniform2f(u.roll, Math.cos(spin), Math.sin(spin));
+      gl.bindVertexArray(part.vao);
+      gl.drawElements(gl.TRIANGLES, part.count, gl.UNSIGNED_SHORT, 0);
+    }
+    gl.bindVertexArray(null);
+  }
+  return (state, camera) => {
+    const { goal, ribbon, progress } = state;
+    const { width, height } = gl.canvas, u = main.loc;
+    if (state.shadows) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+      gl.viewport(0, 0, resolution, resolution);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      robot(depth, state);
+    }
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, width, height);
+    gl.clearColor(.86,.9,.93,1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(main.handle);
+    gl.uniform3fv(u.eye, camera.eye);
+    gl.uniform3fv(u.rightAxis, camera.right);
+    gl.uniform3fv(u.upAxis, camera.up);
+    gl.uniform3fv(u.forwardAxis, camera.forward);
+    gl.uniform2f(u.lens, 2.5 * height / width, 2.5);
+    gl.uniform1f(u.radius, camera.radius);
+    gl.uniform3f(u.goal, goal?.x ?? 0, -(goal?.y ?? 0), goal ? 1 : 0);
+    gl.uniform1i(u.shadowMap, 0);
+    gl.uniform1i(u.shadows, state.shadows);
+    gl.uniform1i(u.showGrid, state.grid);
+    gl.uniform1f(u.progress, progress);
+    robot(main, state);
+    gl.uniform1i(u.kind, 1);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    if (ribbon.length && progress > 0) {
+      gl.uniform1i(u.kind, 2);
+      gl.bindVertexArray(trail);
+      if (lastTrail !== ribbon) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, path);
+        gl.bufferData(gl.ARRAY_BUFFER, ribbon, gl.STATIC_DRAW);
+        lastTrail = ribbon;
+      }
+      gl.drawArrays(gl.TRIANGLES, 0, ribbon.length / 3);
+      gl.bindVertexArray(null);
+    }
+  };
+}
