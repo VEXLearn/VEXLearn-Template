@@ -1,7 +1,7 @@
 import { plan, poseAt } from './route.js?v=4';
-import { field, format } from './field.js?v=4';
+import { field, format } from './field.js?v=5';
 import { cameraView } from './camera.js?v=4';
-import { drivetrain, practiceField, startPose } from './physics.js';
+import { drivetrain, practiceField, startPose } from './physics.js?v=2';
 import { robotSetup } from './robot.js';
 
 const scene = cameraView();
@@ -57,7 +57,7 @@ const examples = {
   },
   tuning: {
     field: 'open', source: 'turn(90, 6);\ndouble reading = Inertial.heading();',
-    task: 'Run the turn. Under Drivetrain and sensors change Turn Kd from 1 to 5. Compare elapsed time and final heading.'
+    task: 'Run the turn. Under Drivetrain and sensors, change Turn Kd from 1 to 5. Compare overshoot, final heading and time.'
   },
   traction: {
     field: 'open', source: 'move(100, 0, 8);\ndouble rotation = LeftMotor_group.position(deg);',
@@ -72,8 +72,13 @@ const examples = {
     source: 'move(40, 0, 5);\nturn(90, 5);\nmove(25, 0, 5);',
     task: 'Clear the gate, turn right and finish within 10 cm of (38, 115) without contact. Adjust the route one change at a time.'
   },
-  free: { source: '', field: 'practice', task: get('challenge').textContent }
+  free: { source: '', field: 'practice', task: get('task').textContent }
 };
+const readings = {
+  free: 0, speed: 1, driver: 3, first: 4, turns: 4, angle: 4, loop: 4,
+  tuning: 5, sensor: 6, traction: 6, reverse: 7, push: 7, gates: 7
+};
+const lessonNumbers = ['1.1', '1.2', '1.3', '2.1', '2.2', '3.1', '3.2', '3.3'];
 
 const defaults = feedback.textContent;
 let steps = [], index = 0, elapsed = 0, frame = 0, lastTime = 0, draw;
@@ -120,7 +125,10 @@ function openExample(name, restore = false) {
   }
   beam.checked = draft?.beam ?? item.beam ?? false;
   get('drivetrain').open = current === 'tuning';
-  get('challenge').textContent = item.task;
+  const lesson = readings[current];
+  get('reading').href = 'lesson-' + lesson + '.html';
+  get('reading').textContent = current === 'free' ? 'Start with the template' : 'Lesson ' + lessonNumbers[lesson];
+  get('task').textContent = item.task;
   goal = item.goal;
   renderSource();
   reset();
@@ -273,7 +281,10 @@ function outcome(s) {
     const roll = Math.hypot(s.to.x-s.brakeAt.x, s.to.y-s.brakeAt.y);
     parts.push(format(roll) + ' cm after braking began.');
   }
-  if (s.name === 'turn') parts.push('Finished at ' + format(s.to.h) + '°.');
+  if (s.name === 'turn') {
+    parts.push('Finished at ' + format(s.to.h) + '°.');
+    parts.push('Overshoot ' + format(s.overshoot) + '°.');
+  }
   return parts.join(' ');
 }
 

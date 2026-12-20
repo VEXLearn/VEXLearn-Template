@@ -8,7 +8,7 @@
   <title>Robot IDE for VEX V5 C++ - VEXLearn</title>
   <link rel="icon" href="images/vexlearn-icon.png">
   <link rel="stylesheet" href="styles.css?v=8">
-  <link rel="stylesheet" href="ide.css?v=4">
+  <link rel="stylesheet" href="ide.css?v=5">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -61,7 +61,7 @@
       <a href="#commands">Command reference</a>
       <button type="button" id="present" aria-pressed="false">Class view</button>
     </div>
-    <p id="challenge">Write your own route or choose an example above. Insert commands below the editor.</p>
+    <p id="challenge"><a id="reading" href="lesson-0.html" target="_blank" rel="noopener">Start with the template</a>. <span id="task">Write your own route or choose an example above. Insert commands below the editor.</span></p>
     <noscript><p>Enable JavaScript to run a route, or try the <a href="turn.html">paper exercise</a>.</p></noscript>
 
     <div class="workspace">
@@ -318,7 +318,7 @@
           <tr><td><code>Pistons.set(true);</code></td><td>Show a green bar on the front of the robot. Use <code>false</code> to retract it. <code>Pistons2</code> controls the back bar in this model.</td></tr>
           <tr><td><code>int cm = 40;</code></td><td>Initialize an <code>int</code>, <code>double</code> or <code>bool</code>. Try arithmetic, comparisons, <code>abs</code>, <code>if</code> and <code>else</code>, or a <code>for</code> or <code>while</code> loop. The editor stops long loops and limits each run to 500 steps.</td></tr>
           <tr><td><code>double h = Inertial.heading();</code></td><td>Read clockwise degrees from 0 up to 360. In Physics mode, try adding drift under Drivetrain and sensors. Compare Inertial with the actual simulated heading.</td></tr>
-          <tr><td><code>DistanceSensor.isObjectDetected()</code><br><code>DistanceSensor.objectDistance(cm)</code></td><td>In Physics mode, check for a reading before measuring. One ray looks straight ahead from the front face. It sees the nearest wall or object from 2 to 200 cm. Units can be <code>cm</code>, <code>mm</code> or <code>inches</code>. The example assumes you added and named a <a href="https://api.vex.com/v5/home/cpp/Smart_Port_Devices/Distance_Sensor.html">distance sensor</a>.</td></tr>
+          <tr><td><code>DistanceSensor.isObjectDetected()</code><br><code>DistanceSensor.objectDistance(cm)</code></td><td>In Physics mode, check for a reading before measuring. One ray looks straight ahead from the front face. It sees the nearest wall or object from 2 to 200 cm. Units can be <code>cm</code>, <code>mm</code> or <code>inches</code>. The <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/robotConfig.cpp#L80">template uses Smart Port 10</a> for the <a href="https://api.vex.com/v5/home/cpp/Smart_Port_Devices/Distance_Sensor.html">distance sensor</a>. Check your wiring before using it on hardware.</td></tr>
           <tr><td><code>LeftMotor_group.position(deg)</code></td><td>Read motor rotation in Physics mode. Try <code>RightMotor_group</code> or use <code>turns</code> for revolutions. Each move and turn resets both encoders. The wheels can slip even when the robot stops against a wall.</td></tr>
           <tr><td><code>LeftMotor_group.spin(forward, 6, volt);</code><br><code>LeftMotor_group.stop(brake);</code></td><td>In Physics mode, set each side, wait for movement, then stop both sides. Try <code>reverse</code> and compare <code>coast</code> with <code>brake</code>. Add a wait after stopping to see the roll.</td></tr>
         </tbody>
@@ -337,6 +337,6 @@
     <p><a href="turn.html">Try the paper route</a> or <a href="curriculum.html">return to Foundations</a>.</p>
   </main>
   <script src="script.js?v=5" defer></script>
-  <script type="module" src="ide.js?v=4"></script>
+  <script type="module" src="ide.js?v=5"></script>
 </body>
 </html>

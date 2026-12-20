@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Debug a simulated route through a gate, then design an independent VEX V5 autonomous routine with a diagram, a stopping rule and a plan for testing.">
+  <link rel="canonical" href="https://vexlearn.github.io/VEXLearn-Template/lesson-7.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Design an autonomous route | VEX V5 C++ lesson 3.3 | VEXLearn">
+  <meta property="og:description" content="Debug a simulated route through a gate, then design an independent VEX V5 autonomous routine with a diagram, a stopping rule and a plan for testing.">
+  <meta property="og:url" content="https://vexlearn.github.io/VEXLearn-Template/lesson-7.html">
+  <meta property="og:image" content="https://vexlearn.github.io/VEXLearn-Template/images/foundations-7.png">
+  <title>Design an autonomous route | VEX V5 C++ lesson 3.3 | VEXLearn</title>
+  <link rel="icon" href="images/vexlearn-icon.png">
+  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="foundations.css?v=1">
+</head>
+<body>
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Main navigation">
+      <a class="nav-logo" href="index.html" aria-label="VEXLearn home">
+        <img class="site-mark" src="images/vexlearn-icon.png" width="44" height="25" alt="">
+        <span class="nav-brand">VEXLearn</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="curriculum.html" aria-current="location">Course</a></li>
+        <li><a href="ide.html">Robot IDE</a></li>
+        <li><a href="reader.html">Read PDF</a></li>
+        <li><a href="guides.html">Guides</a></li>
+        <li><a href="setup.html">Setup</a></li>
+      </ul>
+      <button class="nav-hamburger" type="button" aria-controls="guide-sidebar" aria-expanded="false" hidden>Contents</button>
+      <a class="nav-github" href="https://github.com/VEXLearn/VEXLearn-Template">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="guide-sidebar" aria-label="Page contents">
+      <div class="toc-title">Foundations</div>
+      <ul class="toc-list">
+        <li><a href="curriculum.html#progress">Course progress</a></li>
+        <li><a href="curriculum.html#part-1">Module 1. Read the template</a></li>
+        <li class="toc-sub"><a href="lesson-0.html">1.1 Open the template</a></li>
+        <li class="toc-sub"><a href="lesson-1.html">1.2 Variables and limits</a></li>
+        <li class="toc-sub"><a href="lesson-2.html">1.3 Find a function</a></li>
+        <li><a href="curriculum.html#part-2">Module 2. Program the drivetrain</a></li>
+        <li class="toc-sub"><a href="lesson-3.html">2.1 Joystick input</a></li>
+        <li class="toc-sub"><a href="lesson-4.html">2.2 Absolute headings</a></li>
+        <li><a href="curriculum.html#part-3">Module 3. Test your own route</a></li>
+        <li class="toc-sub"><a href="lesson-5.html">3.1 Tune a turn</a></li>
+        <li class="toc-sub"><a href="lesson-6.html">3.2 Test reliability</a></li>
+        <li class="toc-sub"><a href="#overview" class="current-lesson" aria-current="page">3.3 Autonomous project</a></li>
+        <li class="toc-divider" aria-hidden="true"></li>
+        <li><a href="#video">Video chapters</a></li>
+        <li><a href="#worked">Worked example</a></li>
+        <li><a href="#practice">Practice problems</a></li>
+        <li><a href="#lab">Lab and worksheet</a></li>
+      </ul>
+    </aside>
+
+    <main class="content foundations" id="main-content" tabindex="-1">
+      <nav class="book-nav" aria-label="Lessons" id="overview">
+        <a href="lesson-6.html">&#8592; Lesson 3.2</a>
+        <a href="curriculum.html#part-3">Module 3</a>
+        <a href="curriculum.html#assessment">Capstone rubric</a>
+      </nav>
+      <p class="chapter">Foundations lesson 3.3</p>
+      <h1>Design an autonomous route</h1>
+      <p>The robot needs to pass between two barriers and park within 10 cm of the marker at (38, 115). A clean run has no contact or timeouts. Can you tell where the first version goes wrong?</p>
+
+      <section class="watch-guide" id="video" aria-labelledby="segments">
+        <a class="video-link" href="https://www.youtube.com/watch?v=3Fq1cqfFuGs">
+          <img src="images/foundations-7.png" alt="" width="1280" height="720">
+          <span>Watch on YouTube <time datetime="PT126S">2:06</time></span>
+        </a>
+        <div>
+          <h2 id="segments">Video chapters</h2>
+          <ol>
+            <li><a href="https://www.youtube.com/watch?v=3Fq1cqfFuGs&amp;t=0s"><time datetime="PT0S">0:00</time><span>The gate</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=3Fq1cqfFuGs&amp;t=24s"><time datetime="PT24S">0:24</time><span>Diagnose</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=3Fq1cqfFuGs&amp;t=48s"><time datetime="PT48S">0:48</time><span>Revise</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=3Fq1cqfFuGs&amp;t=78s"><time datetime="PT78S">1:18</time><span>Extend</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=3Fq1cqfFuGs&amp;t=102s"><time datetime="PT102S">1:42</time><span>Evidence</span></a></li>
+          </ol>
+          <p class="course-note">Silent with English and Spanish captions.</p>
+        </div>
+      </section>
+
+      <h2 id="worked">Find the first bad decision</h2>
+      <pre tabindex="0"><code>move(40, 0, 5);
+turn(90, 5);
+move(25, 0, 5);</code></pre>
+      <p><a href="ide.html?example=gates&amp;starter=1" target="_blank" rel="noopener">Open the gate challenge</a>. Use the built-in robot, Physics mode and foam tile. Choose <strong>Field</strong> in 3D to see the walls or use the 2D grid. Mark the place you expect the robot to turn. Press <strong>Step</strong> once per command.</p>
+      <p>After line 1 the center is at Y = 53.98 cm. The robot turns while it is still in the gap. Line 3 runs into the blue barrier. Shortening that last move might avoid contact, but would leave the robot too far from the marker. Which earlier command sets up the problem?</p>
+      <details class="answer">
+        <summary>Compare two changes to line 1</summary>
+        <p>Keep the turn and final move fixed. Change only the requested distance before the turn. Inspect the final coordinates and measure the miss from the center of the marker.</p>
+        <div class="table-container" role="region" aria-label="Simulated gate attempts on foam tile" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">First move</th><th scope="col">Final X</th><th scope="col">Final Y</th><th scope="col">Result</th></tr></thead>
+          <tbody>
+            <tr><td>40 cm</td><td>9.36 cm</td><td>54.21 cm</td><td>Contact and timeout</td></tr>
+            <tr><td>85 cm</td><td>37.44 cm</td><td>100.98 cm</td><td>14.03 cm away</td></tr>
+            <tr><td>99 cm</td><td>37.44 cm</td><td>115.17 cm</td><td>0.59 cm away</td></tr>
+          </tbody>
+        </table>
+      </div>
+        <p>Both longer routes get clear of the barrier. Only the last meets the 10 cm rule. Save the working version, change just the surface to carpet and compare the miss. In this simulation it grows to 7.60 cm.</p>
+      </details>
+      <h2>Leave the example behind</h2>
+      <p>Sketch your own start and finish. Choose a place to use a mechanism and draw the space it needs. Write three moves and at least one turn on paper. Give each command a job and a reason for its voltage limit.</p>
+      <p><a href="ide.html?example=free&amp;starter=1" target="_blank" rel="noopener">Open a blank editor</a>. Set <strong>Field</strong> to <strong>Gate</strong> to reuse the layout without the example’s scoring rule, or use <strong>Practice</strong> for a different layout. Type your route and step through it. Save it with <strong>Save .cpp</strong> before leaving the page.</p>
+      <p>For a smaller exercise first, try <a href="ide.html?example=reverse&amp;starter=1" target="_blank" rel="noopener">reversing after a piston action</a> or <a href="ide.html?example=push&amp;starter=1" target="_blank" rel="noopener">pushing a cube and backing away</a>. The front bar changes the clearance you need. Compare the path with the bar extended and retracted.</p>
+      <h2>Transfer the idea to the template</h2>
+      <p>The editor saves the statements you wrote. For a full project, use your configured copy of the <a href="lesson-0.html">template</a>. Put your routine in <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/auto.cpp#L51-L74"><code>auto.cpp</code></a>, then check which function <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/main.cpp#L31-L38"><code>autonomous()</code> calls</a>. Explain how your code will stop if a target cannot be reached. Verify the ports, gearing and mechanism clearance with your mentor before powered tests.</p>
+
+      <h2 id="practice">Check your understanding</h2>
+      <p>Use your sketch, code and run log to justify each decision. Your checks stay in this browser.</p>
+      <div class="checklist-progress" aria-label="Lesson 3.3 problems">
+        <div class="checklist-progress-bar"><div class="checklist-progress-fill"></div></div>
+        <div class="checklist-progress-text">0 of 3 done</div>
+      </div>
+      <ul class="checklist problems" data-storage-key="vexlearn-practice-7-v1">
+        <li data-check-id="q1">
+          <div>
+            <strong>1. Separate a symptom from its cause</strong>
+            <p>The log reports contact on line 3. Why is line 1 worth changing first?</p>
+            <details class="answer">
+              <summary>Compare your approach</summary>
+              <p>Line 1 determines where the robot turns. Moving farther up the field gives the full chassis room to turn and travel right, even if the command on line 3 stays the same.</p>
+            </details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 1 solved"> Solved</label>
+        </li>
+        <li data-check-id="q2">
+          <div>
+            <strong>2. Plan an extension</strong>
+            <p>After a successful gate run, face the far wall, briefly extend and retract the front bar, then drive another 20 cm. Which clearance do you check?</p>
+            <details class="answer">
+              <summary>Compare your approach</summary>
+              <p>In a blank Gate project on foam tile, try <code>turn(0, 5);</code>, <code>Pistons.set(true);</code>, <code>wait(250, msec);</code>, <code>Pistons.set(false);</code> and <code>move(20, 0, 5);</code> after the 99 cm version. The center finishes near Y = 147.17 cm. The front sensor reports only 11.48 cm to the wall. Account for the full body and any extended bar.</p>
+            </details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 2 solved"> Solved</label>
+        </li>
+        <li data-check-id="q3">
+          <div>
+            <strong>3. Define your test</strong>
+            <p>If you change the target, what will you record before and after each attempt?</p>
+            <details class="answer">
+              <summary>Compare your approach</summary>
+              <p>An example plan fixes the start, field, voltage and gains. Record the target and tolerance first. Then record the endpoint, elapsed time, any contact or timeout and whether the run passed. On hardware also record battery level and any setup differences.</p>
+            </details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 3 solved"> Solved</label>
+        </li>
+      </ul>
+
+      <h2 id="lab">Present your autonomous project</h2>
+      <p>Submit your drawing, source, configuration, measurements and a short explanation of one revision. Include at least ten physical trials on the robot path. On the code path, label simulated results and include your hardware test plan. Use the <a href="curriculum.html#assessment">rubric</a> to review the work.</p>
+      <p><a href="curriculum.html#module-7">Lab instructions</a> and <a href="curriculum/capstone-rubric.pdf">capstone rubric (PDF)</a>. <a href="reader.html?page=10">Read page 10 of the guide</a>.</p>
+      <ul class="checklist lesson-done" data-storage-key="vexlearn-foundations-progress-v1">
+        <li data-check-id="capstone"><label><input type="checkbox"> Lesson 3.3 complete</label></li>
+      </ul>
+      <nav class="book-nav bottom" aria-label="Continue">
+        <a href="curriculum.html#complete-7">View course progress</a>
+        <a href="curriculum.html#assessment">Capstone rubric</a>
+      </nav>
+    </main>
+  </div>
+  <script src="script.js?v=6" defer></script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Follow a VEX V5 controller input through the VEXLearn drive loop and predict what happens at the edge of a joystick deadband.">
+  <link rel="canonical" href="https://vexlearn.github.io/VEXLearn-Template/lesson-3.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Mix the joystick inputs | VEX V5 C++ lesson 2.1 | VEXLearn">
+  <meta property="og:description" content="Follow a VEX V5 controller input through the VEXLearn drive loop and predict what happens at the edge of a joystick deadband.">
+  <meta property="og:url" content="https://vexlearn.github.io/VEXLearn-Template/lesson-3.html">
+  <meta property="og:image" content="https://vexlearn.github.io/VEXLearn-Template/images/foundations-3.png">
+  <title>Mix the joystick inputs | VEX V5 C++ lesson 2.1 | VEXLearn</title>
+  <link rel="icon" href="images/vexlearn-icon.png">
+  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="foundations.css?v=1">
+</head>
+<body>
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Main navigation">
+      <a class="nav-logo" href="index.html" aria-label="VEXLearn home">
+        <img class="site-mark" src="images/vexlearn-icon.png" width="44" height="25" alt="">
+        <span class="nav-brand">VEXLearn</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="curriculum.html" aria-current="location">Course</a></li>
+        <li><a href="ide.html">Robot IDE</a></li>
+        <li><a href="reader.html">Read PDF</a></li>
+        <li><a href="guides.html">Guides</a></li>
+        <li><a href="setup.html">Setup</a></li>
+      </ul>
+      <button class="nav-hamburger" type="button" aria-controls="guide-sidebar" aria-expanded="false" hidden>Contents</button>
+      <a class="nav-github" href="https://github.com/VEXLearn/VEXLearn-Template">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="guide-sidebar" aria-label="Page contents">
+      <div class="toc-title">Foundations</div>
+      <ul class="toc-list">
+        <li><a href="curriculum.html#progress">Course progress</a></li>
+        <li><a href="curriculum.html#part-1">Module 1. Read the template</a></li>
+        <li class="toc-sub"><a href="lesson-0.html">1.1 Open the template</a></li>
+        <li class="toc-sub"><a href="lesson-1.html">1.2 Variables and limits</a></li>
+        <li class="toc-sub"><a href="lesson-2.html">1.3 Find a function</a></li>
+        <li><a href="curriculum.html#part-2">Module 2. Program the drivetrain</a></li>
+        <li class="toc-sub"><a href="#overview" class="current-lesson" aria-current="page">2.1 Joystick input</a></li>
+        <li class="toc-sub"><a href="lesson-4.html">2.2 Absolute headings</a></li>
+        <li><a href="curriculum.html#part-3">Module 3. Test your own route</a></li>
+        <li class="toc-sub"><a href="lesson-5.html">3.1 Tune a turn</a></li>
+        <li class="toc-sub"><a href="lesson-6.html">3.2 Test reliability</a></li>
+        <li class="toc-sub"><a href="lesson-7.html">3.3 Autonomous project</a></li>
+        <li class="toc-divider" aria-hidden="true"></li>
+        <li><a href="#video">Video chapters</a></li>
+        <li><a href="#worked">Worked example</a></li>
+        <li><a href="#practice">Practice problems</a></li>
+        <li><a href="#lab">Lab and worksheet</a></li>
+      </ul>
+    </aside>
+
+    <main class="content foundations" id="main-content" tabindex="-1">
+      <nav class="book-nav" aria-label="Lessons" id="overview">
+        <a href="lesson-2.html">&#8592; Lesson 1.3</a>
+        <a href="curriculum.html#part-2">Module 2</a>
+        <a href="lesson-4.html">Next lesson 2.2 &#8594;</a>
+      </nav>
+      <p class="chapter">Foundations lesson 2.1</p>
+      <h1>Mix the joystick inputs</h1>
+      <p>Hold Axis 3 at 30. Move Axis 1 from 34 to 35. That single point changes the command to the right motors. Trace the two numbers before you try the joystick example.</p>
+
+      <section class="watch-guide" id="video" aria-labelledby="segments">
+        <a class="video-link" href="https://www.youtube.com/watch?v=p3koteWIeaY">
+          <img src="images/foundations-3.png" alt="" width="1280" height="720">
+          <span>Watch on YouTube <time datetime="PT114S">1:54</time></span>
+        </a>
+        <div>
+          <h2 id="segments">Video chapters</h2>
+          <ol>
+            <li><a href="https://www.youtube.com/watch?v=p3koteWIeaY&amp;t=0s"><time datetime="PT0S">0:00</time><span>Two sticks</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=p3koteWIeaY&amp;t=18s"><time datetime="PT18S">0:18</time><span>Mix</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=p3koteWIeaY&amp;t=36s"><time datetime="PT36S">0:36</time><span>Deadband</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=p3koteWIeaY&amp;t=60s"><time datetime="PT60S">1:00</time><span>One point</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=p3koteWIeaY&amp;t=90s"><time datetime="PT90S">1:30</time><span>Buttons</span></a></li>
+          </ol>
+          <p class="course-note">Silent with English and Spanish captions.</p>
+        </div>
+      </section>
+
+      <h2 id="worked">Add on one side, subtract on the other</h2>
+      <p>Open the <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/drive.cpp#L25-L39">drive loop</a>. Axis 3 is the forward input and Axis 1 is steering. Each pass reads the sticks into <code>a3</code> and <code>a1</code>. Write both results before looking at the motor commands.</p>
+      <pre tabindex="0"><code>double left  = a3 + a1;
+double right = a3 - a1;</code></pre>
+      <p>With <code>a3 = 30</code> and <code>a1 = 34</code>, the left result is 64. The right result is −4. A negative result would normally request reverse. What happens to small inputs?</p>
+      <h2>Test the boundary</h2>
+      <p>The template <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/drive.cpp#L54-L72">tests each side separately</a>. <code>abs()</code> measures how far a value is from zero. A magnitude below 5 gets a stop command. This range is the <strong>deadband</strong>. At exactly 5 the drive command goes through. Multiply by 0.12 to find the requested voltage.</p>
+      <div class="table-container" role="region" aria-label="Motor requests with Axis 3 fixed at 30" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Axis 1</th><th scope="col">Left result</th><th scope="col">Right result</th><th scope="col">Right command</th></tr></thead>
+          <tbody>
+            <tr><td>34</td><td>64</td><td>−4</td><td>Stop</td></tr>
+            <tr><td>35</td><td>65</td><td>−5</td><td>−0.60 V</td></tr>
+            <tr><td>25</td><td>55</td><td>5</td><td>+0.60 V</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The left side gets 7.68 V in the first case and 7.80 V in the second. A request for −0.60 V can be too small to overcome friction. Check the command in the code before judging it by wheel motion.</p>
+      <h2>Change one line</h2>
+      <p><a href="ide.html?example=driver&amp;starter=1" target="_blank" rel="noopener">Open the joystick example</a>. Press <strong>Step</strong> through the calculations. Compare <code>right</code> before and after the deadband test. Set <code>steer</code> to 35 and try again. Then change it to 25. Watch the direction of the turn and the motor readings.</p>
+      <p>The example uses zero voltage in the deadband and holds the requests for half a second. The template keeps reading the controller and chooses between coasting and braking based on recent input.</p>
+      <h2>What happens while you hold X?</h2>
+      <p>Read <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/drive.cpp#L74-L84">the X and A button checks</a>. Pressing X flips a stored true or false value. A small loop waits in 5 ms steps until X is released. That prevents a single press from flipping the value repeatedly. It also delays the next joystick reading and the <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/drive.cpp#L99-L110">piston output update</a>. Trace this behavior on paper before testing mechanisms.</p>
+
+      <h2 id="practice">Check your understanding</h2>
+      <p>Try each problem before opening its answer. Your checks stay in this browser.</p>
+      <div class="checklist-progress" aria-label="Lesson 2.1 problems">
+        <div class="checklist-progress-bar"><div class="checklist-progress-fill"></div></div>
+        <div class="checklist-progress-text">0 of 3 done</div>
+      </div>
+      <ul class="checklist problems" data-storage-key="vexlearn-practice-3-v1">
+        <li data-check-id="q1">
+          <div>
+            <strong>1. Try a positive input</strong>
+            <p>Axis 3 stays at 30. Axis 1 falls to 26. Does the right side get a forward request?</p>
+            <details class="answer">
+              <summary>Check your answer</summary>
+              <p>No. The right result is 4, which is inside the deadband. The left result is 56, so the left side still gets a drive command.</p>
+            </details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 1 solved"> Solved</label>
+        </li>
+        <li data-check-id="q2">
+          <div>
+            <strong>2. Widen the deadband</strong>
+            <p>Use 6 in both comparisons. Which of the three rows above change on the right?</p>
+            <details class="answer">
+              <summary>Check your answer</summary>
+              <p>Both −5 and +5 become stop commands. The first row was already inside the deadband.</p>
+            </details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 2 solved"> Solved</label>
+        </li>
+        <li data-check-id="q3">
+          <div>
+            <strong>3. Follow the toggle</strong>
+            <p>The stored piston state begins false. You press X, hold it for a second, then release it. What is the stored state? When can the drive loop read the sticks again?</p>
+            <details class="answer">
+              <summary>Check your answer</summary>
+              <p>The value is true. The inner loop spends the hold checking X. The drive loop can finish that pass after release and read the sticks on the next pass.</p>
+            </details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 3 solved"> Solved</label>
+        </li>
+      </ul>
+
+      <h2 id="lab">Choose your own controls</h2>
+      <p>Draw a controller map and label one button. In a copy of the template, change two driver settings. Explain one input that behaves differently after each change. Use the setup checklist before any powered test.</p>
+      <p><a href="curriculum.html#module-3">Lab instructions</a> and <a href="curriculum/module-3-configuration-planner.pdf">configuration planner (PDF)</a>. <a href="reader.html?page=24">Read page 24 of the guide</a>.</p>
+      <ul class="checklist lesson-done" data-storage-key="vexlearn-foundations-progress-v1">
+        <li data-check-id="module-3"><label><input type="checkbox"> Lesson 2.1 complete</label></li>
+      </ul>
+      <nav class="book-nav bottom" aria-label="Continue">
+        <a href="curriculum.html#complete-3">View course progress</a>
+        <a href="lesson-4.html">Next lesson 2.2 &#8594;</a>
+      </nav>
+    </main>
+  </div>
+  <script src="script.js?v=6" defer></script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Investigate why a V5 robot rolls past a target. Compare surfaces and voltage in a simulation, read a distance sensor and design a repeatable test.">
+  <link rel="canonical" href="https://vexlearn.github.io/VEXLearn-Template/lesson-6.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Measure braking and test reliability | VEX V5 C++ lesson 3.2 | VEXLearn">
+  <meta property="og:description" content="Investigate why a V5 robot rolls past a target. Compare surfaces and voltage in a simulation, read a distance sensor and design a repeatable test.">
+  <meta property="og:url" content="https://vexlearn.github.io/VEXLearn-Template/lesson-6.html">
+  <meta property="og:image" content="https://vexlearn.github.io/VEXLearn-Template/images/foundations-6.png">
+  <title>Measure braking and test reliability | VEX V5 C++ lesson 3.2 | VEXLearn</title>
+  <link rel="icon" href="images/vexlearn-icon.png">
+  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="foundations.css?v=1">
+</head>
+<body>
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Main navigation">
+      <a class="nav-logo" href="index.html" aria-label="VEXLearn home">
+        <img class="site-mark" src="images/vexlearn-icon.png" width="44" height="25" alt="">
+        <span class="nav-brand">VEXLearn</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="curriculum.html" aria-current="location">Course</a></li>
+        <li><a href="ide.html">Robot IDE</a></li>
+        <li><a href="reader.html">Read PDF</a></li>
+        <li><a href="guides.html">Guides</a></li>
+        <li><a href="setup.html">Setup</a></li>
+      </ul>
+      <button class="nav-hamburger" type="button" aria-controls="guide-sidebar" aria-expanded="false" hidden>Contents</button>
+      <a class="nav-github" href="https://github.com/VEXLearn/VEXLearn-Template">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="guide-sidebar" aria-label="Page contents">
+      <div class="toc-title">Foundations</div>
+      <ul class="toc-list">
+        <li><a href="curriculum.html#progress">Course progress</a></li>
+        <li><a href="curriculum.html#part-1">Module 1. Read the template</a></li>
+        <li class="toc-sub"><a href="lesson-0.html">1.1 Open the template</a></li>
+        <li class="toc-sub"><a href="lesson-1.html">1.2 Variables and limits</a></li>
+        <li class="toc-sub"><a href="lesson-2.html">1.3 Find a function</a></li>
+        <li><a href="curriculum.html#part-2">Module 2. Program the drivetrain</a></li>
+        <li class="toc-sub"><a href="lesson-3.html">2.1 Joystick input</a></li>
+        <li class="toc-sub"><a href="lesson-4.html">2.2 Absolute headings</a></li>
+        <li><a href="curriculum.html#part-3">Module 3. Test your own route</a></li>
+        <li class="toc-sub"><a href="lesson-5.html">3.1 Tune a turn</a></li>
+        <li class="toc-sub"><a href="#overview" class="current-lesson" aria-current="page">3.2 Test reliability</a></li>
+        <li class="toc-sub"><a href="lesson-7.html">3.3 Autonomous project</a></li>
+        <li class="toc-divider" aria-hidden="true"></li>
+        <li><a href="#video">Video chapters</a></li>
+        <li><a href="#worked">Worked example</a></li>
+        <li><a href="#practice">Practice problems</a></li>
+        <li><a href="#lab">Lab and worksheet</a></li>
+      </ul>
+    </aside>
+
+    <main class="content foundations" id="main-content" tabindex="-1">
+      <nav class="book-nav" aria-label="Lessons" id="overview">
+        <a href="lesson-5.html">&#8592; Lesson 3.1</a>
+        <a href="curriculum.html#part-3">Module 3</a>
+        <a href="lesson-7.html">Next lesson 3.3 &#8594;</a>
+      </nav>
+      <p class="chapter">Foundations lesson 3.2</p>
+      <h1>Measure braking and test reliability</h1>
+      <p>You draw a finish line 100 cm from the center of the robot. The program requests 100 cm. When the motors stop, the center is well past the line. Did the controller wait too long to brake, or did the robot keep rolling?</p>
+
+      <section class="watch-guide" id="video" aria-labelledby="segments">
+        <a class="video-link" href="https://www.youtube.com/watch?v=4puHm041mMo">
+          <img src="images/foundations-6.png" alt="" width="1280" height="720">
+          <span>Watch on YouTube <time datetime="PT120S">2:00</time></span>
+        </a>
+        <div>
+          <h2 id="segments">Video chapters</h2>
+          <ol>
+            <li><a href="https://www.youtube.com/watch?v=4puHm041mMo&amp;t=0s"><time datetime="PT0S">0:00</time><span>Braking</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=4puHm041mMo&amp;t=30s"><time datetime="PT30S">0:30</time><span>Surface</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=4puHm041mMo&amp;t=48s"><time datetime="PT48S">0:48</time><span>Voltage</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=4puHm041mMo&amp;t=66s"><time datetime="PT66S">1:06</time><span>Sensor loop</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=4puHm041mMo&amp;t=96s"><time datetime="PT96S">1:36</time><span>Trial log</span></a></li>
+          </ol>
+          <p class="course-note">Silent with English and Spanish captions.</p>
+        </div>
+      </section>
+
+      <h2 id="worked">Separate the brake command from the stop</h2>
+      <pre tabindex="0"><code>move(100, 0, 8);
+double rotation = LeftMotor_group.position(deg);</code></pre>
+      <p>In <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp#L219-L234">the template’s move loop</a>, the program averages the magnitudes of the left and right motor encoder readings. An encoder measures motor rotation. Wheel diameter, gearing and grip all affect how that reading relates to a distance on the floor.</p>
+      <p><a href="ide.html?example=traction&amp;starter=1" target="_blank" rel="noopener">Run the braking example</a>. Use a start of 0° and read Y. The simulated robot on foam tile begins braking at about 100.80 cm and rests at 125.96 cm. It rolled 25.16 cm after braking began. Its final error relative to the tape is 25.96 cm.</p>
+      <div class="table-container" role="region" aria-label="Straight moves with a 100 cm target in Physics mode" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Surface</th><th scope="col">Limit</th><th scope="col">Final Y</th><th scope="col">Time</th></tr></thead>
+          <tbody>
+            <tr><td>Foam tile</td><td>8 V</td><td>125.96 cm</td><td>1.93 s</td></tr>
+            <tr><td>Carpet</td><td>8 V</td><td>119.83 cm</td><td>1.77 s</td></tr>
+            <tr><td>Foam tile</td><td>4 V</td><td>111.13 cm</td><td>2.62 s</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Compare the first two rows to test the surface. Compare the first and last rows to test voltage. The lower limit cuts the error on foam tile, at the cost of a slower run. Those numbers describe this model with its default settings.</p>
+      <h2>Measure from the front of the robot</h2>
+      <p>Now the goal is to stop with a 30 cm gap to a blue barrier. Use the distance sensor, which the <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/robotConfig.cpp#L79-L80">template assigns to Smart Port 10</a>. The simulator measures from the front face along a single ray with a 2 to 200 cm range.</p>
+      <pre tabindex="0"><code>while (DistanceSensor.isObjectDetected() &amp;&amp;
+       DistanceSensor.objectDistance(cm) &gt; 30) {
+    move(5, 0, 4);
+}</code></pre>
+      <p>The <code>&amp;&amp;</code> operator needs both tests to be true. If there is no reading, C++ skips the second test and exits the loop. Otherwise it checks the gap before starting the next move. The sensor can pass 30 cm while a move is still in progress.</p>
+      <p><a href="ide.html?example=sensor&amp;starter=1" target="_blank" rel="noopener">Try the barrier exercise</a>. Follow the sensor line and open the execution log. Record the last two readings, then replace 5 with 2. Predict whether more frequent checks will improve the final gap.</p>
+      <p>Use this loop in the simulator. On hardware, a stuck robot may keep seeing the same gap. Plan a time or attempt limit and a stop on lost readings. The <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp#L227-L234">move timeout</a> bounds the drive loop. The separate <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp#L69-L74">wait for the wheels to settle</a> has no time limit.</p>
+
+      <h2 id="practice">Check your understanding</h2>
+      <p>Try each problem before opening its answer. Your checks stay in this browser.</p>
+      <div class="checklist-progress" aria-label="Lesson 3.2 problems">
+        <div class="checklist-progress-bar"><div class="checklist-progress-fill"></div></div>
+        <div class="checklist-progress-text">0 of 3 done</div>
+      </div>
+      <ul class="checklist problems" data-storage-key="vexlearn-practice-6-v1">
+        <li data-check-id="q1">
+          <div>
+            <strong>1. Isolate a variable</strong>
+            <p>A partner compares carpet at 8 V with foam tile at 4 V. Which trial would help isolate the surface change?</p>
+            <details class="answer">
+              <summary>Check your answer</summary>
+              <p>Run foam tile at 8 V from the same start and compare that with carpet at 8 V. Keep all other settings fixed.</p>
+            </details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 1 solved"> Solved</label>
+        </li>
+        <li data-check-id="q2">
+          <div>
+            <strong>2. Explain the last reading</strong>
+            <p>Compare 5 cm and 2 cm requests. Which result is closer to a 30 cm gap?</p>
+            <details class="answer">
+              <summary>Check your answer</summary>
+              <p>Five larger moves leave 27.49 cm in 3.95 s. Eleven smaller moves leave 25.73 cm in 6.49 s. Each move includes braking and roll. In the second run the last step starts just above 30 cm and carries the robot farther past the threshold.</p>
+            </details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 2 solved"> Solved</label>
+        </li>
+        <li data-check-id="q3">
+          <div>
+            <strong>3. Report a revision</strong>
+            <p>An invented trial log shows 6 successes in 10 attempts, then 4 in 5 after a change. How large is the change?</p>
+            <details class="answer">
+              <summary>Check your answer</summary>
+              <p>The observed success rate went from 60% to 80%, a gain of 20 percentage points. Five retests are a small sample. Keep the failures and repeat under the same conditions before drawing a firm conclusion.</p>
+            </details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 3 solved"> Solved</label>
+        </li>
+      </ul>
+
+      <h2 id="lab">Define a pass before you test</h2>
+      <p>Write down a starting mark, a target and an acceptable error. On hardware, record all ten attempts. Change one thing and run five more. Without hardware, report your simulated comparisons and write the procedure someone could use to check them on a robot.</p>
+      <p><a href="curriculum.html#module-6">Lab instructions</a> and <a href="curriculum/module-6-reliability-log.pdf">reliability log (PDF)</a>. <a href="reader.html?page=10">Read page 10 of the guide</a>.</p>
+      <ul class="checklist lesson-done" data-storage-key="vexlearn-foundations-progress-v1">
+        <li data-check-id="module-6"><label><input type="checkbox"> Lesson 3.2 complete</label></li>
+      </ul>
+      <nav class="book-nav bottom" aria-label="Continue">
+        <a href="curriculum.html#complete-6">View course progress</a>
+        <a href="lesson-7.html">Next lesson 3.3 &#8594;</a>
+      </nav>
+    </main>
+  </div>
+  <script src="script.js?v=6" defer></script>
+</body>
+</html>

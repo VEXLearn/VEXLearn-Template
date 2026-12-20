@@ -1,0 +1,140 @@
+/* Foundations course index and reading pages */
+.foundations { max-width: 984px; padding-top: 26px; }
+.foundations h1 { color: #193b56; margin-bottom: 10px; font-size: clamp(1.8rem, 4vw, 2.25rem); }
+.foundations h2 { font-size: 1.4rem; margin: 32px 0 14px; padding-bottom: 6px; }
+.foundations h3 { margin: 22px 0 8px; }
+.foundations p { line-height: 1.6; }
+.book-nav {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 9px;
+  margin-bottom: 20px;
+  font-size: .93rem;
+}
+.book-nav a:last-child { margin-left: auto; }
+.sidebar .toc-list { padding: 0; }
+.sidebar .toc-list a { padding-block: 7px; }
+.sidebar .toc-list a[href*="#part-"] { font-weight: 650; }
+.book-nav.bottom { margin: 24px 0; padding: 13px 0; border-block: 1px solid var(--border); }
+.toc-list .current-lesson {
+  background: #e3edf5;
+  border-left-color: var(--accent-blue);
+  font-weight: 700;
+  color: #173f62;
+}
+.toc-list .toc-sub a { font-size: .86rem; }
+.watch-guide {
+  display: grid;
+  grid-template-columns: minmax(0, 47%) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px 26px;
+  margin: 22px 0;
+  padding: 16px 0;
+  border-block: 1px solid var(--border);
+}
+.watch-guide h2 { font-size: 1.18rem; border: none; margin: 0 0 6px; padding: 0; }
+.watch-guide ol { list-style: none; padding: 0; margin: 0; font-size: .98rem; }
+.watch-guide li { margin: 2px 0; line-height: 1.4; }
+.watch-guide ol a { display: inline-grid; grid-template-columns: 3.6em 1fr; padding-block: 3px; text-decoration: none; }
+.watch-guide ol a:hover span { text-decoration: underline; }
+.watch-guide time { color: var(--text-secondary); font: .9em/1.55 var(--font-mono); }
+.video-link { display: block; border: 1px solid #8ba4ba; text-decoration: none; color: #fff; background: #1c4362; }
+.video-link img { width: 100%; height: auto; display: block; }
+.video-link span { display: flex; align-items: center; padding: 5px 12px; font-size: .94rem; font-weight: 600; }
+.video-link time { margin-left: auto; color: inherit; }
+.video-link:hover { background: #14558c; text-decoration: underline; }
+.foundations > pre {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  padding: 12px 16px;
+  margin: 14px 0 18px;
+  background: #f5f8fb;
+  font: .94rem/1.55 var(--font-mono);
+}
+.foundations pre code:not([class]):not(.hljs) { padding: 0; font: inherit; background: transparent; }
+.foundations .table-container { margin: 12px 0 18px; }
+.foundations th, .foundations td { padding: 7px 12px; }
+.foundations th, .foundations td { overflow-wrap: normal; }
+.foundations :is(.syllabus,.problems) > li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 8px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--border-solid);
+  border-radius: 0;
+  padding: 12px 0;
+  margin: 0;
+  background: transparent;
+  cursor: auto;
+}
+.foundations .checklist label { display: flex; align-items: center; gap: 7px; font-size: .93rem; cursor: pointer; }
+.foundations .checklist input { width: 17px; height: 17px; accent-color: var(--accent-green); }
+.foundations .checklist .done label { color: var(--accent-green); font-weight: 700; }
+.foundations .problems p { margin: 4px 0; }
+.foundations .answer { padding: 0; margin: 6px 0 0; border-top: 0; }
+.foundations .answer[open] p { border-left: 2px solid #789dbb; padding: 0 12px; }
+.foundations .answer summary { font-size: .96rem; }
+.foundations .checklist-progress { margin-bottom: 4px; }
+.foundations .lesson-done > li { margin: 0; padding: 8px 0; cursor: auto; background: transparent; border: 0; }
+.foundations .lesson-done label { font-size: 1.08rem; font-weight: 600; }
+.foundations .lesson-done { margin: 16px 0 0; }
+.foundations .syllabus h2 {
+  grid-column: 1 / -1;
+  border: 0;
+  color: #193b56;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  margin: 8px 0 4px;
+}
+.syllabus h2 span { font-size: .94rem; margin-right: 12px; color: var(--text-muted); }
+.foundations .syllabus > li:first-child h2 { margin-top: 0; }
+.foundations .syllabus > li {
+  grid-template-columns: max-content minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 2px 20px;
+  padding: 9px 8px;
+}
+.syllabus .unit { color: var(--text-muted); font: 600 1rem var(--font-mono); white-space: nowrap; }
+.syllabus .reading { font-weight: 650; font-size: 1.1rem; line-height: 1.35; }
+.syllabus .unit-links { display: flex; gap: 16px; font-size: .95rem; }
+.foundations .syllabus > li:target { background: #fff5d6; }
+.module-reading { font-weight: 650; }
+.foundations .lesson-next { margin: 12px 0 0; }
+.foundations .lesson-next a { margin-right: 16px; }
+.foundations .module-meta a { margin-right: 8px; }
+.foundations .chapter { color: var(--text-muted); font-size: .94rem; font-weight: 600; }
+.foundations :is(.module-meta, .chapter) { margin-bottom: 5px; }
+.foundations .start-lesson { margin-bottom: 4px; font-size: 1.08rem; font-weight: 650; }
+.foundations #progress { margin: 20px 0 8px; }
+.foundations #progress + p { max-width: none; margin-bottom: 8px; }
+.course-note { color: var(--text-secondary); font-size: .95rem; }
+@media (max-width: 1010px) and (min-width: 801px), (max-width: 740px) {
+  .foundations .syllabus > li { grid-template-columns: max-content minmax(0,1fr) auto; gap: 2px 9px; padding-inline: 2px; }
+  .syllabus .unit-links { grid-column: 2 / -1; }
+  .syllabus label { grid-column: 3; grid-row: 1; }
+  .syllabus h2 ~ label { grid-row: 2; }
+}
+@media (max-width: 900px) and (min-width: 801px), (max-width: 630px) {
+  .watch-guide { grid-template-columns: minmax(0, 1fr); }
+  .video-link { max-width: 460px; }
+  .foundations > pre { font-size: .85rem; padding-inline: 10px; }
+}
+@media (max-width: 540px) {
+  .foundations .problems > li { grid-template-columns: minmax(0,1fr); }
+  .foundations .problems label { padding-block: 3px; }
+  .book-nav { gap: 4px 10px; }
+  .foundations .book-nav.bottom { display: grid; }
+  .book-nav.bottom a:last-child { margin: 0; }
+  .syllabus h2 span { display: block; margin: 0 0 3px; }
+  .foundations .syllabus .reading { font-size: 1rem; }
+  .foundations th, .foundations td { padding: 6px 8px; }
+}
+@media print {
+  .foundations .book-nav, .foundations .video-link, .foundations .checklist label { display: none; }
+  .foundations .watch-guide { display: block; }
+  .foundations .problems > li { break-inside: avoid; }
+}

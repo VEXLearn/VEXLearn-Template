@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Read a VEXLearn turn controller one sample at a time. Change the derivative gain, compare overshoot with final error and keep a record of simulated trials.">
+  <link rel="canonical" href="https://vexlearn.github.io/VEXLearn-Template/lesson-5.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Tune a turn with PID | VEX V5 C++ lesson 3.1 | VEXLearn">
+  <meta property="og:description" content="Read a VEXLearn turn controller one sample at a time. Change the derivative gain, compare overshoot with final error and keep a record of simulated trials.">
+  <meta property="og:url" content="https://vexlearn.github.io/VEXLearn-Template/lesson-5.html">
+  <meta property="og:image" content="https://vexlearn.github.io/VEXLearn-Template/images/foundations-5.png">
+  <title>Tune a turn with PID | VEX V5 C++ lesson 3.1 | VEXLearn</title>
+  <link rel="icon" href="images/vexlearn-icon.png">
+  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="foundations.css?v=1">
+</head>
+<body>
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Main navigation">
+      <a class="nav-logo" href="index.html" aria-label="VEXLearn home">
+        <img class="site-mark" src="images/vexlearn-icon.png" width="44" height="25" alt="">
+        <span class="nav-brand">VEXLearn</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="curriculum.html" aria-current="location">Course</a></li>
+        <li><a href="ide.html">Robot IDE</a></li>
+        <li><a href="reader.html">Read PDF</a></li>
+        <li><a href="guides.html">Guides</a></li>
+        <li><a href="setup.html">Setup</a></li>
+      </ul>
+      <button class="nav-hamburger" type="button" aria-controls="guide-sidebar" aria-expanded="false" hidden>Contents</button>
+      <a class="nav-github" href="https://github.com/VEXLearn/VEXLearn-Template">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="guide-sidebar" aria-label="Page contents">
+      <div class="toc-title">Foundations</div>
+      <ul class="toc-list">
+        <li><a href="curriculum.html#progress">Course progress</a></li>
+        <li><a href="curriculum.html#part-1">Module 1. Read the template</a></li>
+        <li class="toc-sub"><a href="lesson-0.html">1.1 Open the template</a></li>
+        <li class="toc-sub"><a href="lesson-1.html">1.2 Variables and limits</a></li>
+        <li class="toc-sub"><a href="lesson-2.html">1.3 Find a function</a></li>
+        <li><a href="curriculum.html#part-2">Module 2. Program the drivetrain</a></li>
+        <li class="toc-sub"><a href="lesson-3.html">2.1 Joystick input</a></li>
+        <li class="toc-sub"><a href="lesson-4.html">2.2 Absolute headings</a></li>
+        <li><a href="curriculum.html#part-3">Module 3. Test your own route</a></li>
+        <li class="toc-sub"><a href="#overview" class="current-lesson" aria-current="page">3.1 Tune a turn</a></li>
+        <li class="toc-sub"><a href="lesson-6.html">3.2 Test reliability</a></li>
+        <li class="toc-sub"><a href="lesson-7.html">3.3 Autonomous project</a></li>
+        <li class="toc-divider" aria-hidden="true"></li>
+        <li><a href="#video">Video chapters</a></li>
+        <li><a href="#worked">Worked example</a></li>
+        <li><a href="#practice">Practice problems</a></li>
+        <li><a href="#lab">Lab and worksheet</a></li>
+      </ul>
+    </aside>
+
+    <main class="content foundations" id="main-content" tabindex="-1">
+      <nav class="book-nav" aria-label="Lessons" id="overview">
+        <a href="lesson-4.html">&#8592; Lesson 2.2</a>
+        <a href="curriculum.html#part-3">Module 3</a>
+        <a href="lesson-6.html">Next lesson 3.2 &#8594;</a>
+      </nav>
+      <p class="chapter">Foundations lesson 3.1</p>
+      <h1>Tune a turn with PID</h1>
+      <p>The robot needs to face 90°. At the end of the turn its display reads 88.15°. Could the robot have crossed 100° on the way there? The final measurement leaves out the path it took.</p>
+
+      <section class="watch-guide" id="video" aria-labelledby="segments">
+        <a class="video-link" href="https://www.youtube.com/watch?v=qKFx-wNAzWs">
+          <img src="images/foundations-5.png" alt="" width="1280" height="720">
+          <span>Watch on YouTube <time datetime="PT120S">2:00</time></span>
+        </a>
+        <div>
+          <h2 id="segments">Video chapters</h2>
+          <ol>
+            <li><a href="https://www.youtube.com/watch?v=qKFx-wNAzWs&amp;t=0s"><time datetime="PT0S">0:00</time><span>Read a plot</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=qKFx-wNAzWs&amp;t=18s"><time datetime="PT18S">0:18</time><span>Feedback</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=qKFx-wNAzWs&amp;t=36s"><time datetime="PT36S">0:36</time><span>One update</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=qKFx-wNAzWs&amp;t=66s"><time datetime="PT66S">1:06</time><span>Compare</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=qKFx-wNAzWs&amp;t=96s"><time datetime="PT96S">1:36</time><span>Test it</span></a></li>
+          </ol>
+          <p class="course-note">Silent with English and Spanish captions.</p>
+        </div>
+      </section>
+
+      <h2 id="worked">Work through a single correction</h2>
+      <p>In <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp#L85-L117">the template’s turn controller</a>, the inertial sensor supplies a heading. Subtract the reading from the target and take the shorter direction. This is the <strong>error</strong>. The controller uses that error to choose the next motor voltages. It waits 10 ms before checking again.</p>
+      <p>Suppose the last reading was 86° and the new one is 88°. The error fell from 4° to 2°. The template starts with <code>Kp = 1</code>, <code>Ki = 0</code> and <code>Kd = 1</code>. Each gain multiplies one term.</p>
+      <div class="table-container" role="region" aria-label="One turn update" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Term</th><th scope="col">What it uses</th><th scope="col">Contribution</th></tr></thead>
+          <tbody>
+            <tr><td>Proportional (P)</td><td>The current error</td><td>1 × 2 = 2 V</td></tr>
+            <tr><td>Integral (I)</td><td>A running sum of errors</td><td>0 V with Ki at zero</td></tr>
+            <tr><td>Derivative (D)</td><td>The change since the previous reading</td><td>1 × (2 − 4) = −2 V</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The sum is 0 V. The shrinking error cancels the forward correction in this sample. A robot that already has momentum can keep turning. On the next pass, the sensor supplies a new reading and the calculation runs again.</p>
+      <p>See how <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp#L107-L112">the voltage is limited</a>. The code only adds to the running sum when the previous request is below the voltage limit. It clears the sum when consecutive errors have opposite signs. These checks reduce <a href="vex-concepts.html#integral-windup">integral windup</a>, where accumulated error keeps pushing after the robot should slow down.</p>
+
+      <h2>Compare two simulated turns</h2>
+      <pre tabindex="0"><code>turn(90, 6);
+double reading = Inertial.heading();</code></pre>
+      <p><a href="ide.html?example=tuning&amp;starter=1" target="_blank" rel="noopener">Open the turn experiment</a>. Keep the starting heading at 0° on foam tile. Press <strong>Run</strong>. Record the overshoot, final heading and time. Under <strong>Drivetrain and sensors</strong>, change only <strong>Turn Kd</strong> from 1 to 5. Run again.</p>
+      <p>Overshoot measures the farthest the robot goes beyond its target during the turn, including braking. Final error compares the target with the heading left at the end. In this example the peak is 90° plus the overshoot.</p>
+      <div class="table-container" role="region" aria-label="Simulation with a 90 degree target on foam tile" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Kd</th><th scope="col">Peak</th><th scope="col">Overshoot</th><th scope="col">Final heading</th><th scope="col">Time</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>106.93°</td><td>16.93°</td><td>88.15°</td><td>1.46 s</td></tr>
+            <tr><td>5</td><td>95.80°</td><td>5.80°</td><td>89.38°</td><td>0.91 s</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>For these simulated runs, the second setting cuts overshoot and finishes sooner. To check the peaks, open <strong>Execution log</strong> and save the sensor data. Look for the largest <code>Heading_deg</code> in each file. The times include braking and the wait at the end.</p>
+      <p>The separate <a href="vex-concepts.html#pid-visualizer">PID graph</a> shows a simplified system with a target of 1. Use it to practice reading curves. When you move to a real drivetrain, measure the response again before choosing gains.</p>
+
+      <h2 id="practice">Check your understanding</h2>
+      <p>Try each problem before opening its answer. Your checks stay in this browser.</p>
+      <div class="checklist-progress" aria-label="Lesson 3.1 problems">
+        <div class="checklist-progress-bar"><div class="checklist-progress-fill"></div></div>
+        <div class="checklist-progress-text">0 of 3 done</div>
+      </div>
+      <ul class="checklist problems" data-storage-key="vexlearn-practice-5-v1">
+        <li data-check-id="q1">
+          <div>
+            <strong>1. Find the final error</strong>
+            <p>Subtract the first run’s final heading from the target. How does this compare with overshoot?</p>
+            <details class="answer">
+              <summary>Check your answer</summary>
+              <p>90° − 88.15° = 1.85°. The robot ended 1.85° short even though it passed the target by 16.93° earlier.</p>
+            </details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 1 solved"> Solved</label>
+        </li>
+        <li data-check-id="q2">
+          <div>
+            <strong>2. Change the derivative term</strong>
+            <p>The error stays at 2° for two readings. With Kd at 5, what is the derivative contribution?</p>
+            <details class="answer">
+              <summary>Check your answer</summary>
+              <p>It is 5 × (2 − 2) = 0 V. The proportional contribution can still be positive.</p>
+            </details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 2 solved"> Solved</label>
+        </li>
+        <li data-check-id="q3">
+          <div>
+            <strong>3. Find a timeout</strong>
+            <p>Restore Kd to 1, choose Slippery and run again. Why can the total time exceed the controller’s two-second limit?</p>
+            <details class="answer">
+              <summary>Check your answer</summary>
+              <p>The <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp#L101-L124">turn loop</a> needs ten consecutive samples with error strictly below 2° in magnitude. It can also exit on time. The simulated turn times out, then brakes and waits, bringing total time to about 2.47 s.</p>
+            </details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 3 solved"> Solved</label>
+        </li>
+      </ul>
+
+      <h2 id="lab">Choose gains from evidence</h2>
+      <p>Set a tolerance before you run a trial. Keep the target, start and voltage limit fixed. Change one gain at a time, save the runs and choose a setting you can defend. Repeated runs with identical simulation settings give the same result.</p>
+      <p><a href="curriculum.html#module-5">Lab instructions</a> and <a href="curriculum/module-5-pid-lab.pdf">PID lab log (PDF)</a>. <a href="reader.html?page=26">Read page 26 of the guide</a>.</p>
+      <ul class="checklist lesson-done" data-storage-key="vexlearn-foundations-progress-v1">
+        <li data-check-id="module-5"><label><input type="checkbox"> Lesson 3.1 complete</label></li>
+      </ul>
+      <nav class="book-nav bottom" aria-label="Continue">
+        <a href="curriculum.html#complete-5">View course progress</a>
+        <a href="lesson-6.html">Next lesson 3.2 &#8594;</a>
+      </nav>
+    </main>
+  </div>
+  <script src="script.js?v=6" defer></script>
+</body>
+</html>

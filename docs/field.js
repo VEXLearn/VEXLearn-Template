@@ -1,5 +1,5 @@
 import { poseAt, divisions } from './route.js?v=4';
-import { defaultBody } from './physics.js';
+import { defaultBody } from './physics.js?v=2';
 
 export const format = n => String(Math.round(n * 100) / 100);
 

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Open the right VEXLearn project folder, read main.cpp and explain how a V5 robot waits for the inertial sensor before a match.">
+  <link rel="canonical" href="https://vexlearn.github.io/VEXLearn-Template/lesson-0.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Open the VEXLearn template | VEX V5 C++ lesson 1.1 | VEXLearn">
+  <meta property="og:description" content="Open the right VEXLearn project folder, read main.cpp and explain how a V5 robot waits for the inertial sensor before a match.">
+  <meta property="og:url" content="https://vexlearn.github.io/VEXLearn-Template/lesson-0.html">
+  <meta property="og:image" content="https://vexlearn.github.io/VEXLearn-Template/images/foundations-0.png">
+  <title>Open the VEXLearn template | VEX V5 C++ lesson 1.1 | VEXLearn</title>
+  <link rel="icon" href="images/vexlearn-icon.png">
+  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="foundations.css?v=1">
+</head>
+<body>
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Main navigation">
+      <a class="nav-logo" href="index.html" aria-label="VEXLearn home">
+        <img class="site-mark" src="images/vexlearn-icon.png" width="44" height="25" alt="">
+        <span class="nav-brand">VEXLearn</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="curriculum.html" aria-current="location">Course</a></li>
+        <li><a href="ide.html">Robot IDE</a></li>
+        <li><a href="reader.html">Read PDF</a></li>
+        <li><a href="guides.html">Guides</a></li>
+        <li><a href="setup.html">Setup</a></li>
+      </ul>
+      <button class="nav-hamburger" type="button" aria-controls="guide-sidebar" aria-expanded="false" hidden>Contents</button>
+      <a class="nav-github" href="https://github.com/VEXLearn/VEXLearn-Template">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="guide-sidebar" aria-label="Page contents">
+      <div class="toc-title">Foundations</div>
+      <ul class="toc-list">
+        <li><a href="curriculum.html#progress">Course progress</a></li>
+        <li><a href="curriculum.html#part-1">Module 1. Read the template</a></li>
+        <li class="toc-sub"><a href="#overview" class="current-lesson" aria-current="page">1.1 Open the template</a></li>
+        <li class="toc-sub"><a href="lesson-1.html">1.2 Variables and limits</a></li>
+        <li class="toc-sub"><a href="lesson-2.html">1.3 Find a function</a></li>
+        <li><a href="curriculum.html#part-2">Module 2. Program the drivetrain</a></li>
+        <li class="toc-sub"><a href="lesson-3.html">2.1 Joystick input</a></li>
+        <li class="toc-sub"><a href="lesson-4.html">2.2 Absolute headings</a></li>
+        <li><a href="curriculum.html#part-3">Module 3. Test your own route</a></li>
+        <li class="toc-sub"><a href="lesson-5.html">3.1 Tune a turn</a></li>
+        <li class="toc-sub"><a href="lesson-6.html">3.2 Test reliability</a></li>
+        <li class="toc-sub"><a href="lesson-7.html">3.3 Autonomous project</a></li>
+        <li class="toc-divider" aria-hidden="true"></li>
+        <li><a href="#video">Video chapters</a></li>
+        <li><a href="#worked">Worked example</a></li>
+        <li><a href="#practice">Practice problems</a></li>
+        <li><a href="#lab">Lab and worksheet</a></li>
+      </ul>
+    </aside>
+
+    <main class="content foundations" id="main-content" tabindex="-1">
+      <nav class="book-nav" aria-label="Lessons" id="overview">
+        <a href="curriculum.html">&#8592; Course overview</a>
+        <a href="curriculum.html#part-1">Module 1</a>
+        <a href="lesson-1.html">Next lesson 1.2 &#8594;</a>
+      </nav>
+      <p class="chapter">Foundations lesson 1.1</p>
+      <h1>Open the VEXLearn template</h1>
+      <p><a href="https://github.com/VEXLearn/VEXLearn-Template/releases/download/V1.0.0/VEXLearn.Template.V1.0.0.zip">Download the commented template (ZIP)</a> and extract it. If you are on a school computer, <a href="https://github.com/VEXLearn/VEXLearn-Template/tree/V1.0.0/template/src">browse the same six source files online</a>. Find <code>main.cpp</code>. What does the robot wait for before the match?</p>
+
+      <section class="watch-guide" id="video" aria-labelledby="segments">
+        <a class="video-link" href="https://www.youtube.com/watch?v=w-INem6aIs8">
+          <img src="images/foundations-0.png" alt="" width="1280" height="720">
+          <span>Watch on YouTube <time datetime="PT108S">1:48</time></span>
+        </a>
+        <div>
+          <h2 id="segments">Video chapters</h2>
+          <ol>
+            <li><a href="https://www.youtube.com/watch?v=w-INem6aIs8&amp;t=0s"><time datetime="PT0S">0:00</time><span>Project folder</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=w-INem6aIs8&amp;t=24s"><time datetime="PT24S">0:24</time><span>Editor</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=w-INem6aIs8&amp;t=36s"><time datetime="PT36S">0:36</time><span>Startup</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=w-INem6aIs8&amp;t=54s"><time datetime="PT54S">0:54</time><span>Calibration</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=w-INem6aIs8&amp;t=78s"><time datetime="PT78S">1:18</time><span>File map</span></a></li>
+          </ol>
+          <p class="course-note">Silent with English and Spanish captions.</p>
+        </div>
+      </section>
+
+      <h2 id="worked">Which folder should you open?</h2>
+      <p>In VS Code, choose <strong>File &#8594; Open Folder</strong>. Look for the folder where you can see <code>makefile</code> next to <code>src</code>. Opening only <code>src</code> leaves the build instructions outside your workspace.</p>
+      <pre tabindex="0"><code>VEXLearn Template
+  include
+  src
+    main.cpp
+  vex
+  makefile</code></pre>
+      <p>You can follow the code below on GitHub before installing anything. The <a href="curriculum.html#setup-lab">setup checklist</a> includes screenshots for VS Code and the VEX extension.</p>
+
+      <h2>Trace the first few seconds</h2>
+      <p>Go to <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/main.cpp#L47-L54">the start of <code>main()</code></a>. The first two lines inside the function tell the competition system which functions to call for autonomous and driver control. Next, <code>pre_auton();</code> runs immediately. Follow that name to <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/main.cpp#L22-L29">its definition</a>.</p>
+      <pre tabindex="0"><code>Inertial.calibrate();
+while (Inertial.isCalibrating()) {
+    wait(25, msec);
+}</code></pre>
+      <p><code>Inertial</code> is the name of the heading sensor in the template. Keep the robot still while it calibrates. The program asks whether the sensor is busy, waits 25 milliseconds if it is, then asks again. As soon as the answer is false, it leaves the loop.</p>
+      <p>Suppose the answers are <code>true</code>, <code>true</code>, <code>false</code>. Your pencil should pass over <code>wait</code> twice. Those two waits account for 50 milliseconds. The actual calibration time can vary.</p>
+
+      <h2>Map the six source files</h2>
+      <p>Point to the file you would open for each job. Then cover the left column and try again.</p>
+      <div class="table-container" role="region" aria-label="Six source files" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">File</th><th scope="col">What to look for</th></tr></thead>
+          <tbody>
+            <tr><td><a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/main.cpp#L22-L54"><code>main.cpp</code></a></td><td>Start the project and choose match functions.</td></tr>
+            <tr><td><a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/robotConfig.cpp#L70-L85"><code>robotConfig.cpp</code></a></td><td>Name the motors and sensors, then group the motors.</td></tr>
+            <tr><td><a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/drive.cpp#L22-L39"><code>drive.cpp</code></a></td><td>Read the controller sticks.</td></tr>
+            <tr><td><a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/auto.cpp#L51-L90"><code>auto.cpp</code></a></td><td>Put the steps of an autonomous routine in order.</td></tr>
+            <tr><td><a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp#L76-L130"><code>movement.cpp</code></a></td><td>Define how a turn or drive works.</td></tr>
+            <tr><td><a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/display.cpp#L23-L31"><code>display.cpp</code></a></td><td>Draw information on the screens.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="practice">Check your understanding</h2>
+      <p>Try each problem before opening its answer. Your checks stay in this browser.</p>
+      <div class="checklist-progress" aria-label="Lesson 1.1 problems">
+        <div class="checklist-progress-bar"><div class="checklist-progress-fill"></div></div>
+        <div class="checklist-progress-text">0 of 3 done</div>
+      </div>
+      <ul class="checklist problems" data-storage-key="vexlearn-practice-0-v1">
+        <li data-check-id="q1">
+          <div>
+            <strong>1. Check your folder</strong>
+            <p>The editor shows six files ending in <code>.cpp</code>. There is no <code>include</code> folder or <code>makefile</code>. What should you try?</p>
+            <details class="answer">
+              <summary>Check your answer</summary>
+              <p>Go up one level from <code>src</code>. Open the folder that contains all three of <code>src</code>, <code>include</code> and <code>makefile</code>.</p>
+            </details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 1 solved"> Solved</label>
+        </li>
+        <li data-check-id="q2">
+          <div>
+            <strong>2. Count the waits</strong>
+            <p>The first check of <code>isCalibrating()</code> returns false. How many 25 ms waits run?</p>
+            <details class="answer">
+              <summary>Check your answer</summary>
+              <p>Zero. The condition is checked before the first pass through the loop.</p>
+            </details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 2 solved"> Solved</label>
+        </li>
+        <li data-check-id="q3">
+          <div>
+            <strong>3. Choose a file</strong>
+            <p>You want to keep the same route but change how the robot corrects a turn. Where do you look?</p>
+            <details class="answer">
+              <summary>Check your answer</summary>
+              <p>Read <code>turn()</code> in <code>movement.cpp</code>. The order of movements belongs in <code>auto.cpp</code>.</p>
+            </details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 3 solved"> Solved</label>
+        </li>
+      </ul>
+
+      <h2 id="lab">Make a project map</h2>
+      <p>Write a job for each source file from memory. Check your map against the template and aim for five correct matches out of six. Keep your baseline score to compare with the final assessment.</p>
+      <p><a href="curriculum.html#module-0">Lab instructions</a> and <a href="curriculum/pre-assessment.pdf">pre-course assessment (PDF)</a>. <a href="reader.html?page=7">Read page 7 of the guide</a>.</p>
+      <ul class="checklist lesson-done" data-storage-key="vexlearn-foundations-progress-v1">
+        <li data-check-id="module-0"><label><input type="checkbox"> Lesson 1.1 complete</label></li>
+      </ul>
+      <nav class="book-nav bottom" aria-label="Continue">
+        <a href="curriculum.html#complete-0">View course progress</a>
+        <a href="lesson-1.html">Next lesson 1.2 &#8594;</a>
+      </nav>
+    </main>
+  </div>
+  <script src="script.js?v=6" defer></script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Predict which value reaches a move command. Learn C++ integer assignment, comparison and voltage limits using the VEXLearn template and a practice editor.">
+  <link rel="canonical" href="https://vexlearn.github.io/VEXLearn-Template/lesson-1.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Trace a variable and limit voltage | VEX V5 C++ lesson 1.2 | VEXLearn">
+  <meta property="og:description" content="Predict which value reaches a move command. Learn C++ integer assignment, comparison and voltage limits using the VEXLearn template and a practice editor.">
+  <meta property="og:url" content="https://vexlearn.github.io/VEXLearn-Template/lesson-1.html">
+  <meta property="og:image" content="https://vexlearn.github.io/VEXLearn-Template/images/foundations-1.png">
+  <title>Trace a variable and limit voltage | VEX V5 C++ lesson 1.2 | VEXLearn</title>
+  <link rel="icon" href="images/vexlearn-icon.png">
+  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="foundations.css?v=1">
+</head>
+<body>
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Main navigation">
+      <a class="nav-logo" href="index.html" aria-label="VEXLearn home">
+        <img class="site-mark" src="images/vexlearn-icon.png" width="44" height="25" alt="">
+        <span class="nav-brand">VEXLearn</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="curriculum.html" aria-current="location">Course</a></li>
+        <li><a href="ide.html">Robot IDE</a></li>
+        <li><a href="reader.html">Read PDF</a></li>
+        <li><a href="guides.html">Guides</a></li>
+        <li><a href="setup.html">Setup</a></li>
+      </ul>
+      <button class="nav-hamburger" type="button" aria-controls="guide-sidebar" aria-expanded="false" hidden>Contents</button>
+      <a class="nav-github" href="https://github.com/VEXLearn/VEXLearn-Template">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="guide-sidebar" aria-label="Page contents">
+      <div class="toc-title">Foundations</div>
+      <ul class="toc-list">
+        <li><a href="curriculum.html#progress">Course progress</a></li>
+        <li><a href="curriculum.html#part-1">Module 1. Read the template</a></li>
+        <li class="toc-sub"><a href="lesson-0.html">1.1 Open the template</a></li>
+        <li class="toc-sub"><a href="#overview" class="current-lesson" aria-current="page">1.2 Variables and limits</a></li>
+        <li class="toc-sub"><a href="lesson-2.html">1.3 Find a function</a></li>
+        <li><a href="curriculum.html#part-2">Module 2. Program the drivetrain</a></li>
+        <li class="toc-sub"><a href="lesson-3.html">2.1 Joystick input</a></li>
+        <li class="toc-sub"><a href="lesson-4.html">2.2 Absolute headings</a></li>
+        <li><a href="curriculum.html#part-3">Module 3. Test your own route</a></li>
+        <li class="toc-sub"><a href="lesson-5.html">3.1 Tune a turn</a></li>
+        <li class="toc-sub"><a href="lesson-6.html">3.2 Test reliability</a></li>
+        <li class="toc-sub"><a href="lesson-7.html">3.3 Autonomous project</a></li>
+        <li class="toc-divider" aria-hidden="true"></li>
+        <li><a href="#video">Video chapters</a></li>
+        <li><a href="#worked">Worked example</a></li>
+        <li><a href="#practice">Lesson quiz</a></li>
+        <li><a href="#lab">Lab and worksheet</a></li>
+      </ul>
+    </aside>
+
+    <main class="content foundations" id="main-content" tabindex="-1">
+      <nav class="book-nav" aria-label="Lessons" id="overview">
+        <a href="lesson-0.html">&#8592; Lesson 1.1</a>
+        <a href="curriculum.html#part-1">Module 1</a>
+        <a href="lesson-2.html">Next lesson 1.3 &#8594;</a>
+      </nav>
+      <p class="chapter">Foundations lesson 1.2</p>
+      <h1>Trace a variable and limit voltage</h1>
+      <p>A teammate says the robot will get a 7 V limit because 5 plus 2 is 7. Read the next three lines before agreeing. Which number actually reaches <code>move()</code>?</p>
+
+      <section class="watch-guide" id="video" aria-labelledby="segments">
+        <a class="video-link" href="https://www.youtube.com/watch?v=mpKLME14A0Q">
+          <img src="images/foundations-1.png" alt="" width="1280" height="720">
+          <span>Watch on YouTube <time datetime="PT108S">1:48</time></span>
+        </a>
+        <div>
+          <h2 id="segments">Video chapters</h2>
+          <ol>
+            <li><a href="https://www.youtube.com/watch?v=mpKLME14A0Q&amp;t=0s"><time datetime="PT0S">0:00</time><span>Prediction</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=mpKLME14A0Q&amp;t=12s"><time datetime="PT12S">0:12</time><span>Trace speed</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=mpKLME14A0Q&amp;t=42s"><time datetime="PT42S">0:42</time><span>Try 3</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=mpKLME14A0Q&amp;t=66s"><time datetime="PT66S">1:06</time><span>Clamp</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=mpKLME14A0Q&amp;t=90s"><time datetime="PT90S">1:30</time><span>Test cases</span></a></li>
+          </ol>
+          <p class="course-note">Silent with English and Spanish captions.</p>
+        </div>
+      </section>
+
+      <h2 id="worked">Follow one variable</h2>
+      <pre tabindex="0"><code>int speed = 5;
+speed += 2;
+if (speed &gt; 6) {
+    speed = 6;
+}
+move(60, 0, speed);</code></pre>
+      <p><code>int</code> creates a variable that holds a whole number. On paper, make a column called <code>speed</code>. Each time a line changes the value, cross out the old number and write the new one.</p>
+      <div class="table-container" role="region" aria-label="Variable trace" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Statement</th><th scope="col">Value after the line</th><th scope="col">Reason</th></tr></thead>
+          <tbody>
+            <tr><td><code>int speed = 5;</code></td><td>5</td><td>Start with 5.</td></tr>
+            <tr><td><code>speed += 2;</code></td><td>7</td><td>Add 2 and store the result.</td></tr>
+            <tr><td><code>if (speed &gt; 6)</code></td><td>7</td><td>The comparison is true.</td></tr>
+            <tr><td><code>speed = 6;</code></td><td>6</td><td>Replace 7 with 6.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The last line requests 60 cm along the current heading with a limit of 6 volts. Despite its name, <code>speed</code> supplies a voltage limit. Actual speed depends on the drivetrain and load.</p>
+      <p><a href="ide.html?example=speed&amp;starter=1" target="_blank" rel="noopener">Open the voltage example in the Robot IDE</a>. Press <strong>Step</strong> and read the variable below the editor after each statement. Change the first 5 to 3. Predict whether the line inside the braces still runs. Exact mode keeps the distance fixed so you can focus on the code.</p>
+
+      <h2>Keep the direction when limiting voltage</h2>
+      <p>Forward and reverse requests have opposite signs. The template’s <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp#L63-L67"><code>clamp()</code> function</a> takes a number and two bounds. For a limit of 8 V, pass −8 as the lower bound and 8 as the upper bound.</p>
+      <pre tabindex="0"><code>double request = -11;
+double limited = clamp(request, -8, 8);</code></pre>
+      <p>The high test fails. The low test succeeds, so the function returns −8. Reversing the sign would send the motor the wrong way. Trace the function on paper in the template. The online example above uses an <code>if</code> statement to practice just the upper limit.</p>
+      <p>Use <code>double</code> for a value such as 2.5 V and <code>bool</code> for a yes or no answer. A single <code>=</code> stores a value. Two in a row, <code>==</code>, ask whether two values match. The <a href="cpp.html#variables">C++ guide</a> has more examples.</p>
+
+      <h2 id="practice">Lesson quiz</h2>
+      <p>Write all four answers first. Count one point for each correct prediction. Aim for at least three out of four. Your checks stay in this browser.</p>
+      <div class="checklist-progress" aria-label="Lesson 1.2 problems">
+        <div class="checklist-progress-bar"><div class="checklist-progress-fill"></div></div>
+        <div class="checklist-progress-text">0 of 4 done</div>
+      </div>
+      <ul class="checklist problems" data-storage-key="vexlearn-practice-1-v1">
+        <li data-check-id="q1">
+          <div>
+            <strong>1. Start at 3</strong>
+            <p>What value reaches the move? Which line is skipped?</p>
+            <details class="answer">
+              <summary>Check your answer</summary>
+              <p>The value becomes 5. The test <code>5 &gt; 6</code> is false, so the assignment inside the braces is skipped.</p>
+            </details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 1 solved"> Solved</label>
+        </li>
+        <li data-check-id="q2">
+          <div>
+            <strong>2. Test the boundary</strong>
+            <p>Start at 4 instead. Does the assignment inside the braces run?</p>
+            <details class="answer">
+              <summary>Check your answer</summary>
+              <p>No. The sum is exactly 6. The test uses greater than, so the value is already 6 without a second assignment.</p>
+            </details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 2 solved"> Solved</label>
+        </li>
+        <li data-check-id="q3">
+          <div>
+            <strong>3. Use both bounds</strong>
+            <p>What does <code>clamp(value, -8, 8)</code> return for −9, −8, 0 and 10, in that order?</p>
+            <details class="answer">
+              <summary>Check your answer</summary>
+              <p>The four results are −8, −8, 0 and 8. A value exactly on a boundary is already in range.</p>
+            </details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 3 solved"> Solved</label>
+        </li>
+        <li data-check-id="q4">
+          <div>
+            <strong>4. Read a condition</strong>
+            <p>Which expression asks whether a request is zero, <code>request = 0</code> or <code>request == 0</code>? Which type holds that answer?</p>
+            <details class="answer">
+              <summary>Check your answer</summary>
+              <p>Use <code>request == 0</code>. A <code>bool</code> can hold the answer. The single equals sign would overwrite the request.</p>
+            </details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 4 solved"> Solved</label>
+        </li>
+      </ul>
+
+      <h2 id="lab">Write a voltage limiter</h2>
+      <p>In your copy of the project, write a function that takes a requested voltage and a positive maximum. Test both signs, both endpoints and zero. Explain how a declaration tells another file what the function needs.</p>
+      <p><a href="curriculum.html#module-1">Lab instructions</a> and <a href="curriculum/module-1-debugging-exercise.pdf">debugging exercise (PDF)</a>. <a href="reader.html?page=12">Read page 12 of the guide</a>.</p>
+      <ul class="checklist lesson-done" data-storage-key="vexlearn-foundations-progress-v1">
+        <li data-check-id="module-1"><label><input type="checkbox"> Lesson 1.2 complete</label></li>
+      </ul>
+      <nav class="book-nav bottom" aria-label="Continue">
+        <a href="curriculum.html#complete-1">View course progress</a>
+        <a href="lesson-2.html">Next lesson 1.3 &#8594;</a>
+      </nav>
+    </main>
+  </div>
+  <script src="script.js?v=6" defer></script>
+</body>
+</html>

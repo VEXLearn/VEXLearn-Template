@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Trace a move command across four files in the released VEXLearn template and check which routine is selected for the autonomous period.">
+  <link rel="canonical" href="https://vexlearn.github.io/VEXLearn-Template/lesson-2.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Follow a function across files | VEX V5 C++ lesson 1.3 | VEXLearn">
+  <meta property="og:description" content="Trace a move command across four files in the released VEXLearn template and check which routine is selected for the autonomous period.">
+  <meta property="og:url" content="https://vexlearn.github.io/VEXLearn-Template/lesson-2.html">
+  <meta property="og:image" content="https://vexlearn.github.io/VEXLearn-Template/images/foundations-2.png">
+  <title>Follow a function across files | VEX V5 C++ lesson 1.3 | VEXLearn</title>
+  <link rel="icon" href="images/vexlearn-icon.png">
+  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="foundations.css?v=1">
+</head>
+<body>
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Main navigation">
+      <a class="nav-logo" href="index.html" aria-label="VEXLearn home">
+        <img class="site-mark" src="images/vexlearn-icon.png" width="44" height="25" alt="">
+        <span class="nav-brand">VEXLearn</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="curriculum.html" aria-current="location">Course</a></li>
+        <li><a href="ide.html">Robot IDE</a></li>
+        <li><a href="reader.html">Read PDF</a></li>
+        <li><a href="guides.html">Guides</a></li>
+        <li><a href="setup.html">Setup</a></li>
+      </ul>
+      <button class="nav-hamburger" type="button" aria-controls="guide-sidebar" aria-expanded="false" hidden>Contents</button>
+      <a class="nav-github" href="https://github.com/VEXLearn/VEXLearn-Template">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="guide-sidebar" aria-label="Page contents">
+      <div class="toc-title">Foundations</div>
+      <ul class="toc-list">
+        <li><a href="curriculum.html#progress">Course progress</a></li>
+        <li><a href="curriculum.html#part-1">Module 1. Read the template</a></li>
+        <li class="toc-sub"><a href="lesson-0.html">1.1 Open the template</a></li>
+        <li class="toc-sub"><a href="lesson-1.html">1.2 Variables and limits</a></li>
+        <li class="toc-sub"><a href="#overview" class="current-lesson" aria-current="page">1.3 Find a function</a></li>
+        <li><a href="curriculum.html#part-2">Module 2. Program the drivetrain</a></li>
+        <li class="toc-sub"><a href="lesson-3.html">2.1 Joystick input</a></li>
+        <li class="toc-sub"><a href="lesson-4.html">2.2 Absolute headings</a></li>
+        <li><a href="curriculum.html#part-3">Module 3. Test your own route</a></li>
+        <li class="toc-sub"><a href="lesson-5.html">3.1 Tune a turn</a></li>
+        <li class="toc-sub"><a href="lesson-6.html">3.2 Test reliability</a></li>
+        <li class="toc-sub"><a href="lesson-7.html">3.3 Autonomous project</a></li>
+        <li class="toc-divider" aria-hidden="true"></li>
+        <li><a href="#video">Video chapters</a></li>
+        <li><a href="#worked">Worked example</a></li>
+        <li><a href="#practice">Practice problems</a></li>
+        <li><a href="#lab">Lab and worksheet</a></li>
+      </ul>
+    </aside>
+
+    <main class="content foundations" id="main-content" tabindex="-1">
+      <nav class="book-nav" aria-label="Lessons" id="overview">
+        <a href="lesson-1.html">&#8592; Lesson 1.2</a>
+        <a href="curriculum.html#part-1">Module 1</a>
+        <a href="lesson-3.html">Next lesson 2.1 &#8594;</a>
+      </nav>
+      <p class="chapter">Foundations lesson 1.3</p>
+      <h1>Follow a function across files</h1>
+      <p>You find <code>move(100, 0, 8);</code> in <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/auto.cpp#L77-L85">the template’s example routine</a>. Will a newly opened copy of the project drive 100 cm when autonomous starts? You can settle this by following the function names. Leave the robot disconnected.</p>
+
+      <section class="watch-guide" id="video" aria-labelledby="segments">
+        <a class="video-link" href="https://www.youtube.com/watch?v=IfTKPrqJQVU">
+          <img src="images/foundations-2.png" alt="" width="1280" height="720">
+          <span>Watch on YouTube <time datetime="PT114S">1:54</time></span>
+        </a>
+        <div>
+          <h2 id="segments">Video chapters</h2>
+          <ol>
+            <li><a href="https://www.youtube.com/watch?v=IfTKPrqJQVU&amp;t=0s"><time datetime="PT0S">0:00</time><span>The call</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=IfTKPrqJQVU&amp;t=24s"><time datetime="PT24S">0:24</time><span>Declaration</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=IfTKPrqJQVU&amp;t=42s"><time datetime="PT42S">0:42</time><span>Definition</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=IfTKPrqJQVU&amp;t=60s"><time datetime="PT60S">1:00</time><span>Hardware</span></a></li>
+            <li><a href="https://www.youtube.com/watch?v=IfTKPrqJQVU&amp;t=90s"><time datetime="PT90S">1:30</time><span>Match code</span></a></li>
+          </ol>
+          <p class="course-note">Silent with English and Spanish captions.</p>
+        </div>
+      </section>
+
+      <h2 id="worked">Start at the call</h2>
+      <p>Read line 80, then look up a few lines. The surrounding function is called <code>example()</code>. Write that name beside the command. You will need it when you check which routine runs.</p>
+      <pre tabindex="0"><code>move(100, 0, 8);</code></pre>
+      <p>A function packages a job under a name. The values inside the parentheses are its arguments. Find the <strong>declaration</strong> in <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/include/movement.h#L20-L21"><code>movement.h</code></a>. It tells other files which arguments the function accepts.</p>
+      <pre tabindex="0"><code>void move(double dis, double heading, double volt_max,
+          double exit_volt = 0, bool stop = true);</code></pre>
+      <div class="table-container" role="region" aria-label="Arguments to move" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Name</th><th scope="col">Value</th><th scope="col">What the call requests</th></tr></thead>
+          <tbody>
+            <tr><td><code>dis</code></td><td>100</td><td>Travel 100 cm forward.</td></tr>
+            <tr><td><code>heading</code></td><td>0</td><td>Keep the heading measured when this move starts.</td></tr>
+            <tr><td><code>volt_max</code></td><td>8</td><td>Limit each side to 8 V in either direction.</td></tr>
+            <tr><td><code>exit_volt</code></td><td>0</td><td>Use the default exit voltage.</td></tr>
+            <tr><td><code>stop</code></td><td>true</td><td>Use the default brake and wait at the end.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The call supplies three values. The declaration supplies the final two by default. <code>void</code> means the function returns no value.</p>
+      <h2>Find the code that does the work</h2>
+      <p>The <strong>definition</strong> starts on <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp#L127-L149">line 127 of <code>movement.cpp</code></a>. A zero heading takes the current sensor reading. Farther down, <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp#L216-L223">the two motor requests</a> go to <code>motor_spin()</code>, which <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp#L48-L51">sends a voltage to each motor group</a>.</p>
+      <p>Look at <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/include/robotConfig.h#L27-L43"><code>robotConfig.h</code></a> for the names of the devices. Then match them to the objects created in <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/robotConfig.cpp#L70-L85"><code>robotConfig.cpp</code></a>. On your own robot, compare the actual cables with the table.</p>
+      <div class="table-container" role="region" aria-label="Example port assignments" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Object</th><th scope="col">Template port</th><th scope="col">What to check</th></tr></thead>
+          <tbody>
+            <tr><td>Left drive group</td><td>Smart Ports 1, 2, 3</td><td>The left motors are reversed in software.</td></tr>
+            <tr><td>Right drive group</td><td>Smart Ports 4, 5, 6</td><td>The right motors use the default direction.</td></tr>
+            <tr><td><code>Inertial</code></td><td>Smart Port 9</td><td>This sensor reports heading.</td></tr>
+            <tr><td><code>DistanceSensor</code></td><td>Smart Port 10</td><td>This sensor measures a gap.</td></tr>
+            <tr><td><code>Pistons</code> and <code>Pistons2</code></td><td>Three-wire D and C</td><td>Check the two outputs in that order.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2>Return to the match</h2>
+      <p>Read <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/main.cpp#L31-L38"><code>autonomous()</code></a>. It calls <code>BlueRight()</code>. Follow it to <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/auto.cpp#L51-L55">the body of <code>BlueRight()</code></a>. In the released template that body has no movement commands. The example you traced is never called by the selected routine. The robot has no instruction to make that drive.</p>
+
+      <h2 id="practice">Check your understanding</h2>
+      <p>Try each problem before opening its answer. Your checks stay in this browser.</p>
+      <div class="checklist-progress" aria-label="Lesson 1.3 problems">
+        <div class="checklist-progress-bar"><div class="checklist-progress-fill"></div></div>
+        <div class="checklist-progress-text">0 of 3 done</div>
+      </div>
+      <ul class="checklist problems" data-storage-key="vexlearn-practice-2-v1">
+        <li data-check-id="q1">
+          <div>
+            <strong>1. Locate a turn</strong>
+            <p>In <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/auto.cpp#L77-L80">the first lines of <code>example()</code></a>, which heading does the turn target? Where is <code>turn()</code> declared?</p>
+            <details class="answer">
+              <summary>Check your answer</summary>
+              <p>It targets 15° with an 8 V limit. The declaration is in <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/include/movement.h#L20"><code>movement.h</code> on line 20</a>. The definition starts on <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp#L76-L81">line 76 of <code>movement.cpp</code></a>.</p>
+            </details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 1 solved"> Solved</label>
+        </li>
+        <li data-check-id="q2">
+          <div>
+            <strong>2. Read a method call</strong>
+            <p>In <code>Inertial.heading()</code>, which part chooses the device and which part asks for a reading?</p>
+            <details class="answer">
+              <summary>Check your answer</summary>
+              <p><code>Inertial</code> names the object assigned to port 9. <code>heading()</code> asks that object for its heading.</p>
+            </details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 2 solved"> Solved</label>
+        </li>
+        <li data-check-id="q3">
+          <div>
+            <strong>3. Check a teammate’s diagnosis</strong>
+            <p>A teammate edits <code>example()</code> and sees no change during autonomous. Which two files do you check first?</p>
+            <details class="answer">
+              <summary>Check your answer</summary>
+              <p>Check the selected routine in <code>main.cpp</code>, then find its body in <code>auto.cpp</code>. A function definition alone does not run its instructions.</p>
+            </details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 3 solved"> Solved</label>
+        </li>
+      </ul>
+
+      <h2 id="lab">Draw the call path</h2>
+      <p>Draw arrows from the competition callback to the chosen routine. In a second color, show how a movement request reaches the left and right motors. Label which links you found in the template and which you plan to add.</p>
+      <p><a href="curriculum.html#module-2">Lab instructions</a> and <a href="curriculum/module-2-project-map.pdf">project map (PDF)</a>. <a href="reader.html?page=17">Read page 17 of the guide</a>.</p>
+      <ul class="checklist lesson-done" data-storage-key="vexlearn-foundations-progress-v1">
+        <li data-check-id="module-2"><label><input type="checkbox"> Lesson 1.3 complete</label></li>
+      </ul>
+      <nav class="book-nav bottom" aria-label="Continue">
+        <a href="curriculum.html#complete-2">View course progress</a>
+        <a href="lesson-3.html">Next lesson 2.1 &#8594;</a>
+      </nav>
+    </main>
+  </div>
+  <script src="script.js?v=6" defer></script>
+</body>
+</html>

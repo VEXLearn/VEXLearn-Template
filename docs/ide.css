@@ -233,6 +233,21 @@ body { background: #edf1f4; }
   .pane-title h2 span { display: none; }
   .code-area { min-height: 230px; }
 }
+@media (min-width: 781px) and (max-height: 805px) {
+  .workbench { padding-top: 9px; }
+  #challenge { margin: 4px 0 8px; }
+  .code-area { min-height: 212px; }
+  #field { max-height: max(218px, 100vh - 374px); }
+  #status, #feedback, #position { padding-block: 5px; }
+  #feedback { min-height: 0; }
+  #sensors:not([hidden]) { line-height: 1.35; }
+  #sensors strong { display: inline-block; }
+  #position strong { display: inline-block; }
+  .insert { padding-block: 4px; }
+}
+@media (min-width: 781px) and (max-width: 1000px) and (max-height: 805px) {
+  #field { max-height: max(195px, 100vh - 455px); }
+}
 @media (max-width: 780px) {
   .workspace { scroll-margin-top: var(--header-height); }
   .ide-actions { position: sticky; top: var(--header-height); z-index: 2; box-shadow: 0 1px #95aebe; }

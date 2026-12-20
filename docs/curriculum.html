@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="VEXLearn Foundations is an eight-module beginner curriculum for learning VEX V5 C++, driver control, PID movement, autonomous programming, and reliability testing.">
+  <meta name="description" content="Learn VEX V5 C++ with a commented template. Three modules include eight silent videos, worked examples, practice problems and a final autonomous project.">
   <link rel="canonical" href="https://vexlearn.github.io/VEXLearn-Template/curriculum.html">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="VEXLearn Foundations Curriculum">
-  <meta property="og:description" content="Progress from first C++ code to a documented and reliable VEX V5 autonomous routine.">
+  <meta property="og:title" content="VEXLearn Foundations | VEX V5 C++ course | VEXLearn">
+  <meta property="og:description" content="Learn VEX V5 C++ with a commented template. Three modules include eight silent videos, worked examples, practice problems and a final autonomous project.">
   <meta property="og:url" content="https://vexlearn.github.io/VEXLearn-Template/curriculum.html">
-  <meta property="og:image" content="https://vexlearn.github.io/VEXLearn-Template/images/vexlearn-logo.png">
-  <title>Foundations Curriculum - VEXLearn</title>
+  <meta property="og:image" content="https://vexlearn.github.io/VEXLearn-Template/images/foundations-0.png">
+  <title>VEXLearn Foundations | VEX V5 C++ course | VEXLearn</title>
   <link rel="icon" href="images/vexlearn-icon.png">
   <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="foundations.css?v=1">
 </head>
 <body>
   <div id="progress-bar" aria-hidden="true"></div>
@@ -25,7 +26,7 @@
         <span class="nav-brand">VEXLearn</span>
       </a>
       <ul class="nav-links">
-        <li><a href="curriculum.html">Course</a></li>
+        <li><a href="curriculum.html" aria-current="location">Course</a></li>
         <li><a href="ide.html">Robot IDE</a></li>
         <li><a href="reader.html">Read PDF</a></li>
         <li><a href="guides.html">Guides</a></li>
@@ -38,73 +39,105 @@
 
   <div class="layout">
     <aside class="sidebar" id="guide-sidebar" aria-label="Page contents">
-      <div class="toc-title">Foundations Curriculum</div>
+      <div class="toc-title">Foundations</div>
       <ul class="toc-list">
-        <li><a href="#overview">Overview</a></li>
-        <li><a href="#pathways">Pathways</a></li>
-        <li><a href="#progress">Progress</a></li>
-        <li><a href="#module-0">Module 0: Orientation</a></li>
-        <li class="toc-sub"><a href="#setup-lab">Setup lab</a></li>
-        <li><a href="#module-1">Module 1: C++</a></li>
-        <li><a href="#module-2">Module 2: Project</a></li>
-        <li><a href="#module-3">Module 3: Driver Control</a></li>
-        <li><a href="#module-4">Module 4: Autonomous</a></li>
-        <li><a href="#module-5">Module 5: PID</a></li>
-        <li><a href="#module-6">Module 6: Reliability</a></li>
-        <li><a href="#module-7">Module 7: Capstone</a></li>
-        <li><a href="#assessment">Assessment</a></li>
-        <li><a href="#instructors">For Instructors</a></li>
+        <li><a href="#overview">Start here</a></li>
+        <li><a href="#progress">Course progress</a></li>
+        <li><a href="#part-1">Module 1. Read the template</a></li>
+        <li class="toc-sub"><a href="lesson-0.html">1.1 Open the template</a></li>
+        <li class="toc-sub"><a href="lesson-1.html">1.2 Variables and limits</a></li>
+        <li class="toc-sub"><a href="lesson-2.html">1.3 Find a function</a></li>
+        <li><a href="#part-2">Module 2. Program the drivetrain</a></li>
+        <li class="toc-sub"><a href="lesson-3.html">2.1 Joystick input</a></li>
+        <li class="toc-sub"><a href="lesson-4.html">2.2 Absolute headings</a></li>
+        <li><a href="#part-3">Module 3. Test your own route</a></li>
+        <li class="toc-sub"><a href="lesson-5.html">3.1 Tune a turn</a></li>
+        <li class="toc-sub"><a href="lesson-6.html">3.2 Test reliability</a></li>
+        <li class="toc-sub"><a href="lesson-7.html">3.3 Autonomous project</a></li>
+        <li class="toc-divider" aria-hidden="true"></li>
+        <li><a href="#pathways">Lab options</a></li>
+        <li><a href="#setup-lab">Setup checklist</a></li>
+        <li><a href="#assessment">Capstone rubric</a></li>
+        <li><a href="#instructors">For instructors</a></li>
         <li class="toc-sub"><a href="#club-meeting">20-minute session</a></li>
       </ul>
     </aside>
 
-    <main class="content" id="main-content" tabindex="-1">
-      <div class="page-hero" id="overview">
-        <h1>VEXLearn Foundations</h1>
-        <p class="page-meta">Pilot course, 8 modules, about 10 to 14 hours</p>
-      </div>
+    <main class="content foundations" id="main-content" tabindex="-1">
+      <h1 id="overview">VEXLearn Foundations</h1>
+      <p>Learn VEX V5 C++ with the <a href="https://github.com/VEXLearn/VEXLearn-Template/releases/download/V1.0.0/VEXLearn.Template.V1.0.0.zip">VEXLearn template (ZIP)</a>. You can <a href="https://github.com/VEXLearn/VEXLearn-Template/tree/V1.0.0/template/src">read the code online</a> and do every lesson without a robot.</p>
+      <p class="start-lesson"><a href="lesson-0.html">Open the template in lesson 1.1 &#8594;</a></p>
+      <p class="course-note">Allow 10 to 14 hours with labs. <a href="https://www.youtube.com/playlist?list=PLDZSpgrkDkhw">Watch all eight videos</a> with English or Spanish captions.</p>
 
-      <p>Start with basic C++ in the VEXLearn template. Then configure the motors, change how the controller drives the robot, and write an autonomous routine. The last modules cover PID tuning and testing the same route across repeated runs.</p>
-      <p>A school club can aim for one module per meeting. Allow extra meetings for Modules 5 through 7 if you are tuning or testing on a robot.</p>
-      <p>For a first meeting, try the <a href="turn.html">10-minute paper exercise</a> or run a <a href="#club-meeting">20-minute club session</a> with one shared screen. Neither needs a robot.</p>
-
-      <h2>Intended Audience</h2>
-      <ul>
-        <li>Students with little or no previous C++ experience</li>
-        <li>New VEX programmers</li>
-        <li>Teams transitioning from block coding to text-based programming</li>
-        <li>Mentors teaching beginner VEX V5 software</li>
-        <li>Students who want to understand robot code before moving to more advanced frameworks</li>
-      </ul>
-
-      <h2 id="pathways">Choose a course path</h2>
-      <h3>Code learning path</h3>
-      <p>Use a computer to read, modify, and explain the template. Complete Modules 0 through 4, the code-reading versions of Modules 5 through 7, and a written capstone design.</p>
-      <h3>Robot programming path</h3>
-      <p>Build and test the capstone on a tank-drive VEX V5 robot. You need separate left and right motor groups, a V5 inertial sensor, the official VEX extension for VS Code, and a safe testing area.</p>
-
-      <h2 id="progress">Course Progress</h2>
-      <p>Mark each module complete as you work. Progress is stored only in this browser on this device.</p>
+      <h2 id="progress">Course progress</h2>
+      <p class="course-note">Mark lessons done here or on the lesson pages. Progress stays in this browser.</p>
       <div class="checklist-progress" aria-label="Course progress">
-        <div class="checklist-progress-bar">
-          <div class="checklist-progress-fill" style="width:0%"></div>
-        </div>
+        <div class="checklist-progress-bar"><div class="checklist-progress-fill"></div></div>
         <div class="checklist-progress-text">0 of 8 done</div>
       </div>
-      <ul class="checklist" data-storage-key="vexlearn-foundations-progress-v1">
-        <li data-check-id="module-0"><div class="check-box"></div><span class="check-text">Module 0 complete</span></li>
-        <li data-check-id="module-1"><div class="check-box"></div><span class="check-text">Module 1 complete</span></li>
-        <li data-check-id="module-2"><div class="check-box"></div><span class="check-text">Module 2 complete</span></li>
-        <li data-check-id="module-3"><div class="check-box"></div><span class="check-text">Module 3 complete</span></li>
-        <li data-check-id="module-4"><div class="check-box"></div><span class="check-text">Module 4 complete</span></li>
-        <li data-check-id="module-5"><div class="check-box"></div><span class="check-text">Module 5 complete</span></li>
-        <li data-check-id="module-6"><div class="check-box"></div><span class="check-text">Module 6 complete</span></li>
-        <li data-check-id="capstone"><div class="check-box"></div><span class="check-text">Capstone complete</span></li>
+      <ul class="checklist syllabus" data-storage-key="vexlearn-foundations-progress-v1">
+        <li id="complete-0" data-check-id="module-0">
+          <h2 id="part-1"><span>Module 1</span> Read the template</h2>
+          <span class="unit">1.1</span>
+          <a class="reading" href="lesson-0.html">Open the VEXLearn template</a>
+          <span class="unit-links"><a href="https://www.youtube.com/watch?v=w-INem6aIs8" aria-label="Lesson 1.1 video, 1:48">Video 1:48</a><a href="#module-0" aria-label="Lesson 1.1 lab">Lab</a></span>
+          <label><input type="checkbox" aria-label="Lesson 1.1 complete"> Done</label>
+        </li>
+        <li id="complete-1" data-check-id="module-1">
+          <span class="unit">1.2</span>
+          <a class="reading" href="lesson-1.html">Trace a variable and limit voltage</a>
+          <span class="unit-links"><a href="https://www.youtube.com/watch?v=mpKLME14A0Q" aria-label="Lesson 1.2 video, 1:48">Video 1:48</a><a href="#module-1" aria-label="Lesson 1.2 lab">Lab</a></span>
+          <label><input type="checkbox" aria-label="Lesson 1.2 complete"> Done</label>
+        </li>
+        <li id="complete-2" data-check-id="module-2">
+          <span class="unit">1.3</span>
+          <a class="reading" href="lesson-2.html">Follow a function across files</a>
+          <span class="unit-links"><a href="https://www.youtube.com/watch?v=IfTKPrqJQVU" aria-label="Lesson 1.3 video, 1:54">Video 1:54</a><a href="#module-2" aria-label="Lesson 1.3 lab">Lab</a></span>
+          <label><input type="checkbox" aria-label="Lesson 1.3 complete"> Done</label>
+        </li>
+        <li id="complete-3" data-check-id="module-3">
+          <h2 id="part-2"><span>Module 2</span> Program the drivetrain</h2>
+          <span class="unit">2.1</span>
+          <a class="reading" href="lesson-3.html">Mix the joystick inputs</a>
+          <span class="unit-links"><a href="https://www.youtube.com/watch?v=p3koteWIeaY" aria-label="Lesson 2.1 video, 1:54">Video 1:54</a><a href="#module-3" aria-label="Lesson 2.1 lab">Lab</a></span>
+          <label><input type="checkbox" aria-label="Lesson 2.1 complete"> Done</label>
+        </li>
+        <li id="complete-4" data-check-id="module-4">
+          <span class="unit">2.2</span>
+          <a class="reading" href="lesson-4.html">Plan a route with absolute headings</a>
+          <span class="unit-links"><a href="https://www.youtube.com/watch?v=U4a21GMTFVQ" aria-label="Lesson 2.2 video, 1:54">Video 1:54</a><a href="#module-4" aria-label="Lesson 2.2 lab">Lab</a></span>
+          <label><input type="checkbox" aria-label="Lesson 2.2 complete"> Done</label>
+        </li>
+        <li id="complete-5" data-check-id="module-5">
+          <h2 id="part-3"><span>Module 3</span> Test your own route</h2>
+          <span class="unit">3.1</span>
+          <a class="reading" href="lesson-5.html">Tune a turn with PID</a>
+          <span class="unit-links"><a href="https://www.youtube.com/watch?v=qKFx-wNAzWs" aria-label="Lesson 3.1 video, 2:00">Video 2:00</a><a href="#module-5" aria-label="Lesson 3.1 lab">Lab</a></span>
+          <label><input type="checkbox" aria-label="Lesson 3.1 complete"> Done</label>
+        </li>
+        <li id="complete-6" data-check-id="module-6">
+          <span class="unit">3.2</span>
+          <a class="reading" href="lesson-6.html">Measure braking and test reliability</a>
+          <span class="unit-links"><a href="https://www.youtube.com/watch?v=4puHm041mMo" aria-label="Lesson 3.2 video, 2:00">Video 2:00</a><a href="#module-6" aria-label="Lesson 3.2 lab">Lab</a></span>
+          <label><input type="checkbox" aria-label="Lesson 3.2 complete"> Done</label>
+        </li>
+        <li id="complete-7" data-check-id="capstone">
+          <span class="unit">3.3</span>
+          <a class="reading" href="lesson-7.html">Design an autonomous route</a>
+          <span class="unit-links"><a href="https://www.youtube.com/watch?v=3Fq1cqfFuGs" aria-label="Lesson 3.3 video, 2:06">Video 2:06</a><a href="#module-7" aria-label="Lesson 3.3 lab">Lab</a></span>
+          <label><input type="checkbox" aria-label="Lesson 3.3 complete"> Done</label>
+        </li>
       </ul>
 
+      <h2 id="pathways">Lab options</h2>
+      <p><strong>Working without a robot?</strong> Read the template, sketch the expected result and use the linked examples to check your reasoning. Write a hardware test plan for the final project. Label any simulated measurements in your report.</p>
+      <p><strong>Working with a robot?</strong> Start from your own copy of the template. Check the motor groups, gearing and inertial sensor against your tank drive before testing. Save the results of your physical trials.</p>
+      <p><strong>Leading a club?</strong> Try a <a href="turn.html">10-minute paper exercise</a> or the <a href="#club-meeting">20-minute group lesson</a>. For the full course, plan one lesson per meeting and allow extra time for Module 3.</p>
+      <p class="course-note">The original worksheets number the eight labs from 0 to 7. Each lab below links to the corresponding file.</p>
+
       <section class="curriculum-module">
-        <h2 id="module-0">Module 0: Orientation and Baseline</h2>
-        <p class="module-meta">30 to 60 minutes. Both pathways.</p>
+        <h2 id="module-0">Lab 1.1. Orientation and Baseline</h2>
+        <p class="module-meta"><a href="lesson-0.html" class="module-reading">Read lesson 1.1</a> <a href="lesson-0.html#video">Video chapters</a> 30 to 60 minutes. Both pathways.</p>
         <p>Choose a pathway, install your tools, and locate the files you will use throughout the course.</p>
 
         <h3 id="setup-lab">Follow-along setup lab</h3>
@@ -179,19 +212,19 @@
         <h3>Evidence and Checkpoint</h3>
         <p>Submit a completed setup checklist, baseline score, six-file project map, and selected pathway. Pass by correctly matching at least five of the six major source files with their purpose.</p>
         <a class="worksheet-link" href="curriculum/pre-assessment.pdf" download>Download pre-course assessment</a>
-        <p class="lesson-next"><a href="#module-1">Continue to Module 1: C++</a></p>
+        <p class="lesson-next"><a href="#complete-0">Update progress</a> <a href="lesson-1.html">Next lesson 1.2 &#8594;</a></p>
       </section>
 
       <section class="curriculum-module">
-        <h2 id="module-1">Module 1: C++ Fundamentals for VEX</h2>
-        <p class="module-meta">90 minutes. Both pathways.</p>
+        <h2 id="module-1">Lab 1.2. C++ Fundamentals for VEX</h2>
+        <p class="module-meta"><a href="lesson-1.html" class="module-reading">Read lesson 1.2</a> <a href="lesson-1.html#video">Video chapters</a> 90 minutes. Both pathways.</p>
         <p>Identify common data types, declare and update variables, use operators, read control structures, explain function signatures, and distinguish declarations from definitions.</p>
 
         <h3>Required Reading</h3>
         <p><a href="cpp.html#datatypes">Data Types</a>, <a href="cpp.html#variables">Variables</a>, <a href="cpp.html#operators">Operators</a>, <a href="cpp.html#loops">Loops and If-Statements</a>, <a href="cpp.html#functions">Functions</a>, <a href="cpp.html#headers">Header Files</a>, <a href="cpp.html#include">File Integration</a>, and <a href="cpp.html#namespaces">Namespaces</a>.</p>
 
-        <h3>Activity 1: Predict the Result</h3>
-        <p>Predict the final value before running or checking this code:</p>
+        <h3>1. Predict the Result</h3>
+        <p>Predict the final value before checking this code.</p>
         <div class="code-block"><pre><code class="language-cpp">int speed = 5;
 speed += 2;
 
@@ -206,61 +239,63 @@ if (speed &gt; 6) {
 
         <p><a href="ide.html?example=speed&amp;starter=1">Step through the assignments in the Robot IDE</a> and compare your prediction with the value sent to the motors.</p>
 
-        <h3>Activity 2: Repair the Code</h3>
+        <h3>2. Repair the Code</h3>
         <p>Correct at least five errors involving missing semicolons, incorrect variable types, assignment versus comparison, misspelled function names, and missing header declarations.</p>
 
-        <h3>Activity 3: Write a Function</h3>
+        <h3>3. Write a Function</h3>
         <div class="code-block"><pre><code class="language-cpp">double limitVoltage(double requestedVoltage, double maximumVoltage);</code></pre></div>
         <p>The function must return a value that does not exceed the positive or negative maximum.</p>
 
         <h3>Evidence and Checkpoint</h3>
-        <p>Submit the corrected exercise, completed function, a short explanation of declaration versus definition, and the module quiz. Score at least 75% on the quiz.</p>
+        <p>Submit the corrected exercise, completed function, a short explanation of declaration versus definition, and the <a href="lesson-1.html#practice">lesson quiz</a>. Score at least 75% on the quiz.</p>
         <a class="worksheet-link" href="curriculum/module-1-debugging-exercise.pdf" download>Download debugging exercise</a>
+        <p class="lesson-next"><a href="#complete-1">Update progress</a> <a href="lesson-2.html">Next lesson 1.3 &#8594;</a></p>
       </section>
 
       <section class="curriculum-module">
-        <h2 id="module-2">Module 2: Understanding the VEXLearn Project</h2>
-        <p class="module-meta">60 to 90 minutes. Both pathways.</p>
+        <h2 id="module-2">Lab 1.3. Understanding the VEXLearn Project</h2>
+        <p class="module-meta"><a href="lesson-2.html" class="module-reading">Read lesson 1.3</a> <a href="lesson-2.html#video">Video chapters</a> 60 to 90 minutes. Both pathways.</p>
         <p>Trace functions across source and header files, explain the role of <code>main.cpp</code>, connect VEX objects to physical hardware, and identify Smart Ports and three-wire ports.</p>
 
         <h3>Required Reading</h3>
         <p><a href="cpp.html#structure">Program Structure</a>, <a href="cpp.html#headers">Header Files</a>, <a href="vex-concepts.html#oop">Object-Oriented Programming and VEX Objects</a>, <a href="vex-concepts.html#ports">How Ports Work</a>, <a href="vex-concepts.html#connecting">Connecting to the Brain</a>, and <a href="vex-concepts.html#downloading">Downloading Software</a>.</p>
 
-        <h3>Activity 1: Trace a Function</h3>
+        <h3>1. Trace a Function</h3>
         <p>Trace <code>move()</code> from <code>movement.h</code> to <code>movement.cpp</code> and then to a call in <code>auto.cpp</code>. Identify where it is declared, defined, and called, and explain each argument.</p>
 
-        <h3>Activity 2: Hardware Map</h3>
+        <h3>2. Hardware Map</h3>
         <div class="table-container" tabindex="0" role="region" aria-label="Example hardware map">
           <table>
             <thead><tr><th>Hardware</th><th>Software object</th><th>Port</th><th>Reversed?</th><th>Purpose</th></tr></thead>
             <tbody>
-              <tr><td>Left front motor</td><td><code>LeftMotor1</code></td><td>1</td><td>Yes</td><td>Chassis</td></tr>
-              <tr><td>Inertial sensor</td><td><code>Inertial</code></td><td>9</td><td>N/A</td><td>Heading</td></tr>
+              <tr><td>Left drive motor</td><td><code>LeftMotor1</code></td><td>1</td><td>Yes</td><td>Chassis</td></tr>
+              <tr><td>Inertial sensor</td><td><code>Inertial</code></td><td>9</td><td>Not applicable</td><td>Heading</td></tr>
             </tbody>
           </table>
         </div>
         <p>Students without a robot use the default template configuration.</p>
 
-        <h3>Activity 3: Explain an Object</h3>
+        <h3>3. Explain an Object</h3>
         <p>Explain why <code>Inertial.heading();</code> uses both an object and a function.</p>
 
         <h3>Evidence and Checkpoint</h3>
-        <p>Submit the function-tracing worksheet, hardware/software map, and annotated project diagram. Correctly explain the relationship among <code>robotConfig.cpp</code>, <code>robotConfig.h</code>, and the other source files.</p>
+        <p>Submit the function-tracing worksheet, map of hardware and software, and annotated project diagram. Correctly explain the relationship among <code>robotConfig.cpp</code>, <code>robotConfig.h</code>, and the other source files.</p>
         <a class="worksheet-link" href="curriculum/module-2-project-map.pdf" download>Download project map</a>
+        <p class="lesson-next"><a href="#complete-2">Update progress</a> <a href="lesson-3.html">Next lesson 2.1 &#8594;</a></p>
       </section>
 
       <section class="curriculum-module">
-        <h2 id="module-3">Module 3: Robot Configuration and Driver Control</h2>
-        <p class="module-meta">90 minutes. Both pathways.</p>
+        <h2 id="module-3">Lab 2.1. Robot Configuration and Driver Control</h2>
+        <p class="module-meta"><a href="lesson-3.html" class="module-reading">Read lesson 2.1</a> <a href="lesson-3.html#video">Video chapters</a> 90 minutes. Both pathways.</p>
         <p>Configure motors and sensors, modify motor groups and driver behavior, change controller mappings, and use a Boolean variable to toggle a mechanism.</p>
 
         <h3>Required Reading</h3>
-        <p><a href="setup.html#setup-checklist">Robot Setup Checklist</a>, <a href="vex-concepts.html#ports">How Ports Work</a>, <a href="vex-concepts.html#gear-ratio">Motor and wheel turns</a>, <a href="vex-concepts.html#motors">V5 motors and gear cartridges</a>, <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/main/template/src/robotConfig.cpp" target="_blank" rel="noopener"><code>robotConfig.cpp</code></a>, and <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/main/template/src/drive.cpp" target="_blank" rel="noopener"><code>drive.cpp</code></a>.</p>
+        <p><a href="setup.html#setup-checklist">Robot Setup Checklist</a>, <a href="vex-concepts.html#ports">How Ports Work</a>, <a href="vex-concepts.html#gear-ratio">Motor and wheel turns</a>, <a href="vex-concepts.html#motors">V5 motors and gear cartridges</a>, <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/robotConfig.cpp" target="_blank" rel="noopener"><code>robotConfig.cpp</code></a>, and <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/drive.cpp" target="_blank" rel="noopener"><code>drive.cpp</code></a>.</p>
 
-        <h3>Activity 1: Configure the Robot</h3>
+        <h3>1. Configure the Robot</h3>
         <p>Hardware-path students update motor ports, directions, groups, sensor and piston ports, wheel diameter, and external gear ratio. Code-learning students create a hypothetical six-motor tank-drive configuration.</p>
 
-        <h3 id="deadband">Activity 2: Change Driver Preferences</h3>
+        <h3 id="deadband">2. Change Driver Preferences</h3>
         <p>In <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/drive.cpp#L25-L71">the VEXLearn drive loop</a>, the left side adds the readings from Axis 3 and Axis 1. The right side subtracts Axis 1 from Axis 3. Each side gets a stop command if the absolute value of its result is less than 5. This range is called the <strong>deadband</strong>.</p>
         <p><a href="https://youtube.com/shorts/rRkBUciMRDE">Watch the 34-second joystick example on YouTube</a> or try it on paper. Keep Axis 3 at 30. Try Axis 1 at 34, then 35. When is <code>abs(right) &lt; 5</code> true? What happens on the left?</p>
         <details class="answer">
@@ -268,25 +303,27 @@ if (speed &gt; 6) {
           <p>At 34, the right result is 30 − 34 = −4. Its absolute value is 4, so the right motors get a stop command. At 35, the result is −5. The test uses less than, so exactly 5 gets through. The requested voltage is −5 × 0.12 = −0.60 V. That may be too little to move the wheels.</p>
           <p>The left results are 64 and 65. Both are outside the deadband, so the left side gets a drive command both times.</p>
         </details>
-        <p>Modify at least two of the following: deadband, controller sensitivity, coast-to-brake timing, button mapping, or mechanism speed.</p>
+        <p><a href="ide.html?example=driver&amp;starter=1" target="_blank" rel="noopener">Compare the two inputs in the Robot IDE</a> using a simplified model of the joystick calculation. The template also chooses between braking and coasting.</p>
+        <p>Change two settings. Try the deadband, controller sensitivity, coast-to-brake timing, button mapping or mechanism speed.</p>
 
-        <h3>Activity 3: Add a Mechanism Toggle</h3>
+        <h3>3. Add a Mechanism Toggle</h3>
         <p>Implement or modify a Boolean-based controller toggle for a piston or another mechanism.</p>
 
         <h3>Evidence and Checkpoint</h3>
         <p>Submit a configuration commit or saved code copy, explain two modifications, and record the compilation result and hardware demonstration when available. The program must compile, or the student must correctly identify and explain the remaining compilation problem.</p>
         <a class="worksheet-link" href="curriculum/module-3-configuration-planner.pdf" download>Download configuration planner</a>
+        <p class="lesson-next"><a href="#complete-3">Update progress</a> <a href="lesson-4.html">Next lesson 2.2 &#8594;</a></p>
       </section>
 
       <section class="curriculum-module">
-        <h2 id="module-4">Module 4: Autonomous Movement</h2>
-        <p class="module-meta">90 minutes. Both pathways.</p>
+        <h2 id="module-4">Lab 2.2. Autonomous Movement</h2>
+        <p class="module-meta"><a href="lesson-4.html" class="module-reading">Read lesson 2.2</a> <a href="lesson-4.html#video">Video chapters</a> 90 minutes. Both pathways.</p>
         <p>Explain <code>auto.cpp</code>, use <code>move()</code> and <code>turn()</code>, understand their arguments, plan routes, and recognize when an advanced odometry-based template is more appropriate.</p>
 
         <h3>Required Reading</h3>
-        <p><a href="vex-concepts.html#heading">Absolute Heading</a>, <a href="vex-concepts.html#volt-vs-rpm">Voltage versus RPM Control</a>, <a href="tips.html#autonomous">Writing Autonomous Functions</a>, <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/main/template/src/movement.cpp" target="_blank" rel="noopener"><code>movement.cpp</code></a>, and <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/main/template/src/auto.cpp" target="_blank" rel="noopener"><code>auto.cpp</code></a>.</p>
+        <p><a href="vex-concepts.html#heading">Absolute Heading</a>, <a href="vex-concepts.html#volt-vs-rpm">Voltage versus RPM Control</a>, <a href="tips.html#autonomous">Writing Autonomous Functions</a>, <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp" target="_blank" rel="noopener"><code>movement.cpp</code></a>, and <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/auto.cpp" target="_blank" rel="noopener"><code>auto.cpp</code></a>.</p>
 
-        <h3>Activity 1: Read Movement Calls</h3>
+        <h3>1. Read Movement Calls</h3>
         <div class="code-block"><pre><code class="language-cpp">move(100, 0, 8);
 turn(90, 6);
 move(50, 90, 6);</code></pre></div>
@@ -299,24 +336,27 @@ move(50, 90, 6);</code></pre></div>
 
         <p><a href="ide.html?example=angle&amp;starter=1">Run these commands from a 30° start</a>. Compare the final heading with the angle turned.</p>
 
-        <h3>Activity 2: Plan a Route</h3>
+        <h3>2. Plan a Route</h3>
         <p>Draw a route with a starting position, distances, headings, mechanism actions, and expected ending position.</p>
 
-        <h3>Activity 3: Write a Three-Step Routine</h3>
+        <h3>3. Write a Three-Step Routine</h3>
         <p>Include at least one <code>move()</code>, at least one <code>turn()</code>, and at least one additional movement or mechanism action.</p>
 
         <h3>Evidence and Checkpoint</h3>
         <p>Submit the route diagram, autonomous source code, and an explanation of every movement argument, followed by a code review or physical demonstration. Explain what the robot should do without running the program.</p>
         <a class="worksheet-link" href="curriculum/module-4-route-planner.pdf" download>Download route planner</a>
+        <p class="lesson-next"><a href="#complete-4">Update progress</a> <a href="lesson-5.html">Next lesson 3.1 &#8594;</a></p>
       </section>
 
       <section class="curriculum-module">
-        <h2 id="module-5">Module 5: PID Tuning Laboratory</h2>
-        <p class="module-meta">2 to 3 hours. Hardware testing recommended.</p>
-        <p>Explain proportional, integral, and derivative control; identify windup, overshoot, oscillation, and steady-state error; and select tuning values using controlled evidence.</p>
+        <h2 id="module-5">Lab 3.1. PID Tuning Laboratory</h2>
+        <p class="module-meta"><a href="lesson-5.html" class="module-reading">Read lesson 3.1</a> <a href="lesson-5.html#video">Video chapters</a> 2 to 3 hours. Hardware testing recommended.</p>
+        <p>Explain proportional, integral and derivative control. Identify windup, overshoot, oscillation and steady-state error, then choose gains based on your measurements.</p>
 
         <h3>Required Reading</h3>
-        <p><a href="vex-concepts.html#pid">PID Controller</a>, <a href="vex-concepts.html#integral-windup">Integral Windup</a>, <a href="vex-concepts.html#pid-visualizer">Interactive PID Demo</a>, <a href="vex-concepts.html#volt-vs-rpm">Voltage versus RPM Control</a>, and the PID sections in <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/main/template/src/movement.cpp" target="_blank" rel="noopener"><code>movement.cpp</code></a>.</p>
+        <p><a href="vex-concepts.html#pid">PID Controller</a>, <a href="vex-concepts.html#integral-windup">Integral Windup</a>, <a href="vex-concepts.html#pid-visualizer">Interactive PID Demo</a>, <a href="vex-concepts.html#volt-vs-rpm">Voltage versus RPM Control</a>, and the PID sections in <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp" target="_blank" rel="noopener"><code>movement.cpp</code></a>.</p>
+
+        <p><a href="ide.html?example=tuning&amp;starter=1" target="_blank" rel="noopener">Test the turn example</a> in Physics mode before changing the gains in your copy of the template. Without hardware, compare simulated runs, label the surface and leave battery readings blank.</p>
 
         <h3>Laboratory Rules</h3>
         <ul>
@@ -348,18 +388,20 @@ move(50, 90, 6);</code></pre></div>
         <h3>Evidence and Checkpoint</h3>
         <p>Submit at least eight documented trials, final constants, a before-and-after comparison, and a paragraph explaining the decision. Each team defines its tolerance before testing. A suggested standard is at least eight of ten trials within that distance or heading tolerance.</p>
         <a class="worksheet-link" href="curriculum/module-5-pid-lab.pdf" download>Download PID laboratory log</a>
+        <p class="lesson-next"><a href="#complete-5">Update progress</a> <a href="lesson-6.html">Next lesson 3.2 &#8594;</a></p>
       </section>
 
       <section class="curriculum-module">
-        <h2 id="module-6">Module 6: Reliability, Debugging, and Testing</h2>
-        <p class="module-meta">90 minutes. Hardware testing recommended.</p>
+        <h2 id="module-6">Lab 3.2. Reliability, Debugging, and Testing</h2>
+        <p class="module-meta"><a href="lesson-6.html" class="module-reading">Read lesson 3.2</a> <a href="lesson-6.html#video">Video chapters</a> 90 minutes. Hardware testing recommended.</p>
         <p>Separate software from hardware failures, use repeated trials, record failure conditions, evaluate environmental factors, and revise code using testing evidence.</p>
 
         <h3>Required Reading</h3>
-        <p><a href="tips.html#autonomous">Writing Autonomous Functions</a> and the stopping and timeout behavior in <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/main/template/src/movement.cpp" target="_blank" rel="noopener"><code>movement.cpp</code></a>.</p>
+        <p><a href="tips.html#autonomous">Writing Autonomous Functions</a> and the stopping and timeout behavior in <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp" target="_blank" rel="noopener"><code>movement.cpp</code></a>.</p>
 
         <h3>Activities</h3>
         <ol>
+          <li><a href="ide.html?example=traction&amp;starter=1" target="_blank" rel="noopener">Compare two braking distances</a> using the same starting pose. Without hardware, design the trials below and report only measurements you actually made.</li>
           <li>Classify failures as configuration, compilation, control logic, sensor, mechanical, starting-position, battery or power, or unknown.</li>
           <li>Run the same autonomous routine ten times and record success, ending error, battery, failure category, and notes.</li>
           <li>Identify the most frequent failure, make one change, and complete five more trials.</li>
@@ -368,12 +410,15 @@ move(50, 90, 6);</code></pre></div>
         <h3>Evidence and Checkpoint</h3>
         <p>Submit the ten-run baseline, one documented revision, five-run retest, before-and-after success rate, and a short failure analysis. Explain why one successful run does not prove an autonomous routine is reliable.</p>
         <a class="worksheet-link" href="curriculum/module-6-reliability-log.pdf" download>Download reliability log</a>
+        <p class="lesson-next"><a href="#complete-6">Update progress</a> <a href="lesson-7.html">Next lesson 3.3 &#8594;</a></p>
       </section>
 
       <section class="curriculum-module">
-        <h2 id="module-7">Module 7: Final Autonomous Capstone</h2>
-        <p class="module-meta">2 to 4 hours. Final project.</p>
+        <h2 id="module-7">Lab 3.3. Final Autonomous Capstone</h2>
+        <p class="module-meta"><a href="lesson-7.html" class="module-reading">Read lesson 3.3</a> <a href="lesson-7.html#video">Video chapters</a> 2 to 4 hours. Final project.</p>
         <p>Design, program, test, and explain a short autonomous routine using the VEXLearn template.</p>
+
+        <p><a href="ide.html?example=gates&amp;starter=1" target="_blank" rel="noopener">Diagnose the gate example</a>, then <a href="ide.html?example=free&amp;starter=1" target="_blank" rel="noopener">start with a blank editor</a> for your own route. Save your statements with <strong>Save .cpp</strong> before leaving the editor. For hardware, integrate the routine into your configured copy of the template.</p>
 
         <h3>Minimum Requirements</h3>
         <ul>
@@ -385,7 +430,8 @@ move(50, 90, 6);</code></pre></div>
         </ul>
         <p>The Code Learning Path submits the complete route, code, predicted behavior, and testing plan without physical trial results.</p>
 
-        <h3>Required Submission</h3>
+        <h3>Submission</h3>
+        <p>Without hardware, substitute your trial plan for the physical log and show a simulated run or a hand trace instead of a hardware video.</p>
         <ol>
           <li>Route diagram</li>
           <li>Source code</li>
@@ -407,6 +453,7 @@ move(50, 90, 6);</code></pre></div>
           <li>When would a more advanced framework such as JAR Template or LemLib become appropriate?</li>
         </ul>
         <a class="worksheet-link" href="curriculum/capstone-rubric.pdf" download>Download capstone rubric</a>
+        <p class="lesson-next"><a href="#complete-7">Update progress</a> <a href="curriculum.html#assessment">Capstone rubric</a></p>
       </section>
 
       <h2 id="assessment">Capstone Rubric</h2>
@@ -428,10 +475,10 @@ move(50, 90, 6);</code></pre></div>
 
       <h3>Performance Levels</h3>
       <ul>
-        <li><strong>90-100: Independent.</strong> The student can configure, program, test, explain, and improve the system with little assistance.</li>
-        <li><strong>75-89: Proficient.</strong> The student completes major tasks but needs occasional guidance while debugging or tuning.</li>
-        <li><strong>60-74: Developing.</strong> The student understands basic concepts but needs substantial support with configuration, debugging, or autonomous testing.</li>
-        <li><strong>Below 60: Incomplete.</strong> The student should revisit modules connected to missing or incorrect capstone elements.</li>
+        <li><strong>90-100 points. Independent.</strong> The student can configure, program, test, explain, and improve the system with little assistance.</li>
+        <li><strong>75-89 points. Proficient.</strong> The student completes major tasks but needs occasional guidance while debugging or tuning.</li>
+        <li><strong>60-74 points. Developing.</strong> The student understands basic concepts but needs substantial support with configuration, debugging, or autonomous testing.</li>
+        <li><strong>Below 60: Incomplete.</strong> The student should revisit lessons connected to missing or incorrect capstone elements.</li>
       </ul>
 
       <h2>Pre-Course and Post-Course Assessment</h2>
@@ -450,7 +497,7 @@ move(50, 90, 6);</code></pre></div>
         <li>Name two non-software factors that can change autonomous performance.</li>
         <li>When should a team consider moving from VEXLearn to an odometry-based template?</li>
       </ol>
-      <p>Questions 1-6 are worth one point each. Questions 7-12 are worth two points each, for 18 points total. Record initial and final scores, percentage-point improvement, module completion, capstone score, autonomous trial success rate, and student confidence before and after.</p>
+      <p>Questions 1-6 are worth one point each. Questions 7-12 are worth two points each, for 18 points total. Record initial and final scores, percentage-point improvement, lesson completion, capstone score, autonomous trial success rate, and student confidence before and after.</p>
       <p><a class="worksheet-link" href="curriculum/post-assessment.pdf" download>Download post-course assessment</a></p>
 
       <h2 id="instructors">Instructor Guidance</h2>
@@ -469,6 +516,7 @@ move(50, 90, 6);</code></pre></div>
       <p>Coaches, <a href="https://github.com/VEXLearn/VEXLearn-Template/discussions/2">which line of the route needed explaining?</a> Replies on GitHub are public. Please leave out student details.</p>
 
       <h3>Teaching the full course</h3>
+      <p>Begin by projecting the template. Have pairs trace one statement before playing the matching chapter. In a programming exercise, open <strong>Teaching with this example</strong> in the Robot IDE and choose <strong>Copy starter link</strong>. Everyone gets the original example. Use <strong>Class view</strong> for a larger editor, then ask each student to make and explain one change.</p>
       <div class="callout warning">
         <span class="callout-icon" aria-hidden="true">!</span>
         <div class="callout-content">
@@ -484,13 +532,12 @@ move(50, 90, 6);</code></pre></div>
 
       <div class="page-footer">
         <div class="footer-nav"><a href="index.html" class="footer-nav-link">&#8592; Home</a></div>
-        <div class="footer-nav"><a href="setup.html" class="footer-nav-link next">Setup Guide &#8594;</a></div>
+        <div class="footer-nav"><a href="lesson-0.html" class="footer-nav-link next">Lesson 1.1 &#8594;</a></div>
         <button class="back-to-top" type="button">&#8593; Top</button>
       </div>
     </main>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
-  <script src="script.js?v=5" defer></script>
+  <script src="script.js?v=6" defer></script>
 </body>
 </html>

@@ -231,6 +231,13 @@ export function drivetrain(settings) {
       }
       for (let i = 0; i < 10; i++) advance(step,0,0);
     }
+    if (!move) {
+      // Measure past the target in the direction of the turn, including roll after braking.
+      const change = shortest(target - step.from.h);
+      const goal = step.from.angle + change;
+      step.overshoot = step.samples.reduce((peak, p) =>
+        Math.max(peak, (p.angle - goal) * Math.sign(change)), 0);
+    }
   }
 
   return {
