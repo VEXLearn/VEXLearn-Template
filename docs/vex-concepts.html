@@ -178,7 +178,8 @@ Brain.ThreeWirePort.H</code></pre>
       <p>A gear with <strong>36 teeth</strong> on the motor shaft drives a gear with <strong>48 teeth</strong> on the wheel axle. The motor shaft turns once. How far does the wheel turn?</p>
       <details class="answer">
         <summary>Check the wheel angle</summary>
-        <p><strong>270°.</strong> The motor gear moves 36 teeth past the contact point. That covers 36 of the wheel gear’s 48 teeth, or three quarters of a turn. The gears turn in opposite directions.</p>
+        <p><strong>270°.</strong> The motor gear moves 36 teeth past the contact point. That covers 36 of the wheel gear’s 48 teeth, or three quarters of a turn. Both yellow pointers started at the top. The gears turn in opposite directions.</p>
+        <img src="images/gear-turns.png" width="408" height="328" loading="lazy" style="max-width:100%; height:auto" alt="The motor pointer turns 360° clockwise and finishes at the top. The wheel pointer turns 270° counterclockwise and finishes on the right.">
         <p>For a full wheel turn, work backwards. The motor shaft must turn 48 ÷ 36 = 4/3 of a revolution, or <strong>480°</strong>.</p>
       </details>
       <p>In <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp#L132-L135"><code>movement.cpp</code></a>, <code>move()</code> converts distance to wheel turns, then to motor degrees. Its factor of <strong>4/3</strong> means motor shaft turns per wheel turn. It fits this example. Direct drive uses 1. Check your actual gearing before tuning.</p>
@@ -432,7 +433,7 @@ Motor.spin(forward, 200, rpm);  // locks to 200 RPM</code></pre>
         <h2 id="practice">Practice: Read a motor configuration</h2>
         <div class="code-block"><pre><code class="language-cpp">motor LeftMotor1 = motor(PORT1, ratio6_1, true);</code></pre></div>
         <p><strong>Worked example.</strong> In the template, <code>LeftMotor1</code> uses Smart Port 1 and a blue 6:1 cartridge. The final <code>true</code> reverses its direction in software.</p>
-        <p><strong>Your turn.</strong> If you move this cable to an unused Smart Port 11, which argument changes?</p>
+        <p><strong>Your turn.</strong> Smart Port 11 is free in the template. If you move this motor’s cable there, which argument changes?</p>
         <details class="answer">
           <summary>Reveal the answer</summary>
           <p>Change <code>PORT1</code> to <code>PORT11</code> in <code>robotConfig.cpp</code>. The cartridge and direction stay the same.</p>
