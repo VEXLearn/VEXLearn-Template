@@ -226,7 +226,7 @@ function initChecklists() {
         const fill = progressEl.querySelector('.checklist-progress-fill');
         const text = progressEl.querySelector('.checklist-progress-text');
         if (fill) fill.style.width = (done / total * 100) + '%';
-        if (text) text.textContent = `${done} / ${total} done`;
+        if (text) text.textContent = `${done} of ${total} done`;
         progressEl.setAttribute('role', 'progressbar');
         progressEl.setAttribute('aria-valuemin', '0');
         progressEl.setAttribute('aria-valuemax', String(total));

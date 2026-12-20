@@ -7,7 +7,7 @@ const translate = (x, y) => 'translate(' + x + ' ' + y + ')';
 const divisions = step => step.distance && step.delta ? Math.ceil(Math.abs(step.delta) / 5) : 1;
 
 // Fit the full route, including the inside of curved moves, before the first frame.
-export function field(steps, goal, scene) {
+export function field(steps, goal, scene, model) {
   let left = 0, right = 0, top = 0, bottom = 0;
   function include(point) {
     left = Math.min(left, point.x);
@@ -20,7 +20,8 @@ export function field(steps, goal, scene) {
     const n = divisions(step);
     for (let i = 1; i <= n; i++) include(poseAt(step, i / n));
   }
-  const scale = Math.min(3.5, 442 / (right - left), 252 / (top - bottom));
+  const span = model ? Math.hypot(model.width, model.length) + 10 : 0;
+  const scale = Math.min(3.5, 442 / (right - left + span), 252 / (top - bottom + span));
   const x0 = 280 - (left + right) * scale / 2;
   const y0 = 185 + (top + bottom) * scale / 2;
   const xy = p => [x0 + p.x * scale, y0 - p.y * scale];
@@ -33,7 +34,7 @@ export function field(steps, goal, scene) {
   grid.setAttribute('height', size);
   byId('square').setAttribute('d', 'M' + size + ' 0H0V' + size);
   byId('grid-size').textContent = spacing.toLocaleString('en-US') + ' cm per square';
-  scene.route(steps, goal, { left, right, top, bottom });
+  scene.route(steps, goal, { left, right, top, bottom }, model);
   byId('x-axis').setAttribute('transform', translate(0, y0));
   byId('y-axis').setAttribute('transform', translate(x0, 0));
   byId('origin').setAttribute('transform', translate(x0, y0));
@@ -61,7 +62,16 @@ export function field(steps, goal, scene) {
   let path = 'M' + x0 + ' ' + y0;
   const track = byId('track');
   track.setAttribute('d', path);
-  const robot = byId('robot'), position = byId('position');
+  const robot = byId('robot'), x = byId('pos-x'), y = byId('pos-y'), heading = byId('pos-h');
+  const hull = byId('hull');
+  robot.style.display = model ? 'none' : '';
+  hull.setAttribute('visibility', model ? 'visible' : 'hidden');
+  if (model) {
+    const w = model.width*scale, l = model.length*scale;
+    const box = byId('outline');
+    for (const [key,value] of Object.entries({ x:-w/2, y:-l/2, width:w, height:l })) box.setAttribute(key, value);
+    byId('front-arrow').setAttribute('d', 'M0 '+(-l/2-8)+'l-6 12 6 -3 6 3Z');
+  }
 
   function draw(pose, step = null, fraction = 0) {
     scene.pose(pose, step, fraction);
@@ -73,10 +83,12 @@ export function field(steps, goal, scene) {
       track.setAttribute('d', active);
       if (fraction === 1) path = active;
     }
-    robot.setAttribute('transform', translate(...xy(pose)) + ' rotate(' + pose.h + ')');
+    (model ? hull : robot).setAttribute('transform', translate(...xy(pose)) + ' rotate(' + pose.h + ')');
     byId('arm').setAttribute('visibility', pose.piston ? 'visible' : 'hidden');
     byId('arm2').setAttribute('visibility', pose.piston2 ? 'visible' : 'hidden');
-    position.textContent = 'X ' + format(pose.x) + ' cm / Y ' + format(pose.y) + ' cm / ' + format(pose.h) + '°';
+    x.textContent = format(pose.x) + ' cm';
+    y.textContent = format(pose.y) + ' cm';
+    heading.textContent = format(pose.h) + '°';
   }
   return draw;
 }

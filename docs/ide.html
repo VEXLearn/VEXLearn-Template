@@ -8,7 +8,7 @@
   <title>Robot IDE for VEX V5 C++ - VEXLearn</title>
   <link rel="icon" href="images/vexlearn-icon.png">
   <link rel="stylesheet" href="styles.css?v=8">
-  <link rel="stylesheet" href="ide.css?v=2">
+  <link rel="stylesheet" href="ide.css?v=3">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -130,6 +130,10 @@
             </g>
             <path id="track" fill="none" stroke="#236aab" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
             <circle id="origin" r="5" fill="#fff" stroke="#1c527d" stroke-width="3"/>
+            <g id="hull" visibility="hidden">
+              <rect id="outline" stroke="#963d17" stroke-dasharray="5 3" stroke-width="2" fill="#467198" fill-opacity=".18"/>
+              <path id="front-arrow" fill="#a62331"/>
+            </g>
             <g id="robot">
               <use href="#wheel-pair"/>
               <use href="#wheel-pair" transform="scale(-1 1)"/>
@@ -154,12 +158,41 @@
           </div>
           </div>
           <p id="view-note" role="status" hidden></p>
-          <div id="position">X 0 cm / Y 0 cm / 0°</div>
+          <div id="position">
+            <span>X <strong id="pos-x">0 cm</strong></span>
+            <span>Y <strong id="pos-y">0 cm</strong></span>
+            <span>Heading <strong id="pos-h">0°</strong></span>
+          </div>
           <p id="feedback">The arrow points forward. On the 2D grid, up is 0° and right is 90°.</p>
         </section>
       </div>
     </div>
     <p id="draft-note">Ctrl+Enter runs the code. Edits stay in this tab. Save a copy before closing it.</p>
+    <details class="ide-drawer" id="robot-setup">
+      <summary>Robot model and CAD import</summary>
+      <p><strong id="robot-name">VEXLearn six-wheel chassis</strong></p>
+      <p>Export the assembled robot as one STL, OBJ or uncompressed GLB file. Choose a mesh up to 16 MiB and 200,000 triangles. Your file stays in this browser and clears when you leave.</p>
+      <div class="option-row">
+        <label>Robot file <input id="model-file" type="file" accept=".stl,.obj,.glb"></label>
+        <button type="button" id="default-model">Use six-wheel robot</button>
+      </div>
+      <div id="orient" hidden>
+        <p id="model-name"></p>
+        <div class="option-row">
+          <label>File units <select id="model-unit"><option value="0.1">mm</option><option value="1">cm</option><option value="2.54">inches</option><option value="100">meters</option></select></label>
+          <label>Up <select id="model-up"><option value="Z">+Z</option><option value="Y">+Y</option><option value="X">+X</option></select></label>
+          <label>Forward <select id="model-front"></select></label>
+          <button type="button" id="apply-model" disabled>Use this robot</button>
+        </div>
+      </div>
+      <p id="model-status" role="status"></p>
+      <p>Imported parts travel together as one rigid body. Check that the red arrow points forward and that the rectangular outline fits the chassis. A mesh supplies dimensions, but cannot determine your gearing or wheel grip.</p>
+      <details>
+        <summary>Exporting from a CAD program</summary>
+        <p>In <a href="https://cad.onshape.com/help/Content/File/exporting_files.htm">Onshape</a>, export the assembly as a single STL or turn off GLB compression. In <a href="https://help.autodesk.com/view/fusion360/ENU/?contextId=MESH-SAVE-AS-MESH">Fusion</a>, use Save As Mesh and choose STL or OBJ. Export native STEP designs as a mesh first.</p>
+        <p>Check units before applying. A robot 400 mm long should measure 40 cm. Material libraries, linked resources, textures and joint animation are omitted. Applying a robot restarts the run and keeps your code.</p>
+      </details>
+    </details>
     <details class="ide-drawer">
       <summary>Graphics</summary>
       <div class="option-row">
@@ -225,7 +258,7 @@
     <p>The 3D chassis is an original example with six 3.25-inch wheels. The 2D symbol stays the same size as the grid changes. Voltage changes playback speed. Both views skip traction, braking, exit voltage, PID, timeouts and collisions. Use <a href="vex-concepts.html#pid-visualizer">the PID demo</a> to study overshoot and <a href="curriculum.html#module-6">the reliability lab</a> for physical testing.</p>
     <p><a href="turn.html">Try the paper route</a> or <a href="curriculum.html">return to Foundations</a>.</p>
   </main>
-  <script src="script.js?v=4" defer></script>
-  <script type="module" src="ide.js?v=2"></script>
+  <script src="script.js?v=5" defer></script>
+  <script type="module" src="ide.js?v=3"></script>
 </body>
 </html>

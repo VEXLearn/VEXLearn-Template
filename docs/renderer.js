@@ -50,6 +50,7 @@ uniform vec4 part;
 uniform vec2 roll, heading;
 uniform vec3 base, eye, rightAxis, upAxis, forwardAxis;
 uniform vec2 lens;
+uniform float shadowSpan;
 uniform float radius;
 uniform int kind;
 out vec3 world, norm, paint, lightCoord;
@@ -77,7 +78,7 @@ void main() {
   }
   vec3 p = world - base;
   vec3 sx = normalize(cross(vec3(0.0,1.0,0.0), sun));
-  lightCoord = vec3(dot(p,sx), dot(p,cross(sun,sx)), -dot(p,sun)) / 43.0;
+  lightCoord = vec3(dot(p,sx), dot(p,cross(sun,sx)), -dot(p,sun)) / shadowSpan;
 #ifdef DEPTH
   gl_Position = vec4(lightCoord, 1.0);
 #else
@@ -100,6 +101,8 @@ uniform vec2 heading;
 uniform int kind;
 uniform float radius, progress;
 uniform vec3 goal;
+uniform vec2 footprint;
+uniform bool custom;
 uniform bool shadows, showGrid;
 uniform sampler2DShadow shadowMap;
 out vec4 outColor;
@@ -142,10 +145,19 @@ vec3 floorColor() {
   }
   c = mix(c,vec3(.15,.32,.49),band(length(p)-3.7,.64,aa));
   vec2 q = p - base.xz;
-  vec2 v = abs(vec2(dot(q,heading),dot(q,vec2(-heading.y,heading.x))));
-  float contact = exp(-.16*length(max(v-vec2(12.7,16.5),vec2(0))));
+  vec2 local = vec2(dot(q,heading),dot(q,vec2(-heading.y,heading.x)));
+  vec2 v = abs(local);
+  float contact = exp(-.16*length(max(v-footprint*.76,vec2(0))));
   float wheel = exp(-.62*length(vec2(max(0.0,abs(v.x-15.24)-1.6),
     min(abs(v.y-11.43),v.y))));
+  if (custom) {
+    wheel = 0.0;
+    vec2 gap = v-footprint;
+    float edge = max(gap.x,gap.y);
+    c = mix(c,vec3(.81,.37,.08),band(edge,.48,aa));
+    float tip = -local.y-footprint.y;
+    if (tip>1.0 && tip<8.0 && v.x < .67*(8.0-tip)) c=vec3(.76,.13,.13);
+  }
   c *= (.68 + .32 * light) * (1.0-.33*contact-.4*wheel);
   return mix(c, vec3(.86,.9,.93), smoothstep(1.6,4.3,length(world-eye)/radius));
 }
@@ -158,6 +170,7 @@ void main() {
     rgb = vec3(.08,.36,.64) * (.75 + .25 * shade(vec3(0,1,0)));
   } else {
     vec3 n = normalize(norm);
+    if (custom && !gl_FrontFacing) n = -n;
     vec3 v = normalize(eye - world);
     float diffuse = max(0.0,dot(n,sun));
     float direct = shade(n);
@@ -221,8 +234,15 @@ export async function renderer(gl) {
   gl.bindBuffer(gl.ARRAY_BUFFER, path);
   gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
   gl.enableVertexAttribArray(0);
+  const imported = gl.createVertexArray(), vertexBuffer = gl.createBuffer();
+  gl.bindVertexArray(imported);
+  gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
+  for (let i = 0; i < 3; i++) {
+    gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, 12*i);
+    gl.enableVertexAttribArray(i);
+  }
   gl.bindVertexArray(null);
-  let lastTrail;
+  let lastTrail, uploaded;
   function robot(pass, state) {
     const { pose, left, right } = state, u = pass.loc;
     const angle = pose.h * Math.PI / 180;
@@ -230,6 +250,15 @@ export async function renderer(gl) {
     gl.uniform1i(u.kind, 0);
     gl.uniform3f(u.base, pose.x, 0, -pose.y);
     gl.uniform2f(u.heading, Math.cos(angle), Math.sin(angle));
+    gl.uniform1f(u.shadowSpan, state.model ? Math.max(15,Math.hypot(state.model.width,state.model.length,state.model.height)) : 43);
+    if (state.model) {
+      gl.uniform4f(u.part, 0, 0, 0, 1);
+      gl.uniform2f(u.roll, 1, 0);
+      gl.bindVertexArray(imported);
+      gl.drawArrays(gl.TRIANGLES, 0, state.model.vertices.length / 9);
+      gl.bindVertexArray(null);
+      return;
+    }
     for (const part of parts) {
       const [x,y,z] = part.offset;
       const spin = part.wheel ? (x < 0 ? left : right) : 0;
@@ -245,6 +274,11 @@ export async function renderer(gl) {
   return (state, camera) => {
     const { goal, ribbon, progress } = state;
     const { width, height } = gl.canvas, u = main.loc;
+    if (state.model !== uploaded) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, state.model?.vertices ?? 0, gl.STATIC_DRAW);
+      uploaded = state.model;
+    }
     if (state.shadows) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
       gl.viewport(0, 0, resolution, resolution);
@@ -267,6 +301,8 @@ export async function renderer(gl) {
     gl.uniform1i(u.shadowMap, 0);
     gl.uniform1i(u.shadows, state.shadows);
     gl.uniform1i(u.showGrid, state.grid);
+    gl.uniform1i(u.custom, Boolean(state.model));
+    gl.uniform2f(u.footprint, state.model ? state.model.width/2 : 17, state.model ? state.model.length/2 : 21.36);
     gl.uniform1f(u.progress, progress);
     robot(main, state);
     gl.uniform1i(u.kind, 1);

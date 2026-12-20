@@ -1,8 +1,10 @@
 import { plan, poseAt } from './route.js';
-import { field, format } from './field.js?v=2';
-import { cameraView } from './camera.js';
+import { field, format } from './field.js?v=3';
+import { cameraView } from './camera.js?v=3';
+import { robotSetup } from './robot.js';
 
 const scene = cameraView();
+let model = null;
 const params = new URL(location.href).searchParams;
 const starter = params.get('starter') === '1';
 
@@ -131,7 +133,7 @@ function controls() {
   run.textContent = frame ? 'Pause' : steps.length && index < steps.length ? 'Resume' : 'Run';
   run.setAttribute('aria-label', run.textContent);
   run.disabled = step.disabled = get('reset').disabled = false;
-  get('count').textContent = steps.length ? '(' + index + ' / ' + steps.length + ')' : '';
+  get('count').textContent = steps.length ? '(' + index + ' of ' + steps.length + ')' : '';
 }
 
 function stop() {
@@ -151,7 +153,7 @@ function reset() {
   get('watch').textContent = current === 'speed' ? 'speed = ?' : '';
   feedback.classList.remove('hit');
   feedback.textContent = defaults;
-  draw = field([], goal, scene);
+  draw = field([], goal, scene, model);
   draw({ x: 0, y: 0, h: heading.validity.valid ? heading.valueAsNumber : 0 });
 }
 
@@ -161,7 +163,7 @@ function prepare() {
   if (!heading.reportValidity()) return false;
   try {
     steps = plan(source.value, heading.valueAsNumber);
-    draw = field(steps, goal, scene);
+    draw = field(steps, goal, scene, model);
     draw(steps[0].from);
     if (matchMedia('(max-width: 780px)').matches && get('position').getBoundingClientRect().bottom > innerHeight) {
       document.querySelector('.workspace').scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -190,7 +192,7 @@ function begin(s) {
   mark(s.line);
   status.textContent = 'Line ' + s.line + '. ' + describe(s) + '.';
   get('watch').textContent = s.variables.map(([key, value]) =>
-    key + ' = ' + (typeof value === 'boolean' ? value : format(value))).join('   /   ');
+    key + ' = ' + (typeof value === 'boolean' ? value : format(value))).join(', ');
 }
 
 function finish(s) {
@@ -313,5 +315,11 @@ get('copy-starter').addEventListener('click', async () => {
     get('copied').textContent = 'Copy the address from the clean example link.';
     get('starter').focus();
   }
+});
+robotSetup(robot => {
+  model = robot;
+  reset();
+  scene.inspect();
+  document.querySelector('.field-panel').scrollIntoView({ block:'center', behavior:'instant' });
 });
 openExample(params.get('example'));

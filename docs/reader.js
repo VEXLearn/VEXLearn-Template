@@ -26,7 +26,7 @@ function readPage() {
   const name = page === 20 ? 'Blank page in the original guide' : chapter?.firstChild.textContent.trim() || 'Cover';
   document.title = name + ' | Page ' + page + ' | VEXLearn Guide';
   picture.alt = 'VEXLearn Guide, page ' + page + '. ' + name + '.';
-  reader.querySelector('#page-info').textContent = name + ' / Page ' + page + ' of ' + lastPage;
+  reader.querySelector('#page-info').textContent = name + ', page ' + page + ' of ' + lastPage;
   reader.querySelector('#load-error').hidden = true;
   picture.src = 'guide/page-' + String(page).padStart(2, '0') + '.webp';
   reader.querySelector('.page-links').hidden = page !== 3;

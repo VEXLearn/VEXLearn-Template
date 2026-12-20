@@ -42,17 +42,20 @@ export function cameraView() {
     const { pose, area } = state, sy = Math.sin(yaw), cy = Math.cos(yaw);
     const sp = Math.sin(pitch), cp = Math.cos(pitch);
     const right = [cy,0,-sy], up = [-sy*sp,cp,-cy*sp], forward = [-sy*cp,-sp,-cy*cp];
-    const center = follow ? [pose.x,5,-pose.y] : [(area.left+area.right)/2,4,-(area.top+area.bottom)/2];
-    let radius = follow ? 78 : 93;
+    const robot = state.model;
+    const ratio = robot ? Math.max(Math.hypot(robot.width,robot.length)/55, robot.height/22) : 1;
+    const center = follow ? [pose.x,robot ? robot.height/2 : 5,-pose.y] :
+      [(area.left+area.right)/2,robot ? robot.height/2 : 4,-(area.top+area.bottom)/2];
+    let radius = (follow ? 78 : 93) * ratio;
     const lensX = 2.5 * canvas.height / canvas.width;
     if (!follow) {
       for (const x of [area.left, area.right]) for (const y of [area.bottom, area.top]) {
         const delta = [x-center[0],0,-y-center[2]];
-        const padding = Math.max((Math.abs(dot(delta,right))+27)*lensX, (Math.abs(dot(delta,up))+23)*2.5);
-        radius = Math.max(radius, padding - dot(delta,forward) + 24);
+        const padding = Math.max((Math.abs(dot(delta,right))+27*ratio)*lensX, (Math.abs(dot(delta,up))+23*ratio)*2.5);
+        radius = Math.max(radius, padding - dot(delta,forward) + 24*ratio);
       }
     }
-    radius = Math.max(46, radius / zoom);
+    radius = Math.max(46*ratio, radius / zoom);
     return { eye: center.map((v,i) => v-radius*forward[i]), right, up, forward, radius };
   }
 
@@ -99,7 +102,7 @@ export function cameraView() {
     try {
       gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
       if (!gl || gl.isContextLost()) return fallback();
-      const { renderer } = await import('./renderer.js');
+      const { renderer } = await import('./renderer.js?v=3');
       draw = await renderer(gl);
       select(mode);
     } catch (error) {
@@ -121,8 +124,8 @@ export function cameraView() {
 
   function preset(close) {
     follow = close;
-    yaw = close ? .95 : .68;
-    pitch = close ? .52 : .79;
+    yaw = close ? (state.model ? 2.18 : .95) : .68;
+    pitch = close ? (state.model ? .65 : .52) : .79;
     zoom = 1;
     get('fit').setAttribute('aria-pressed', String(!close));
     get('follow').setAttribute('aria-pressed', String(close));
@@ -202,11 +205,15 @@ export function cameraView() {
       }
       choose(navigator.connection?.saveData ? '2D' : view, false);
     },
-    route(steps, goal, area) {
+    inspect() {
+      preset(true);
+      choose('3D', false);
+    },
+    route(steps, goal, area, model) {
       label = get('grid-size').textContent;
       get('grid-size').textContent = holder.hidden ? state.grid ? label : '' : 'Drag to orbit';
       const width = Math.max(.83, Math.max(area.right-area.left,area.top-area.bottom)*.004);
-      Object.assign(state, track(steps, width), { goal, area });
+      Object.assign(state, track(steps, width), { goal, area, model });
     },
     pose(pose, step, fraction) {
       state.pose = pose;
