@@ -3,7 +3,7 @@ import {practiceField,startPose} from './physics.js?v=3';
 import {poseAt} from './route.js?v=4';
 import {gameField,seasons,referee} from './games.js';
 import {robotSetup} from './robot.js';
-import {checkName,readProject,zip} from './projects.js';
+import {checkName,readProject,zip} from './projects.js?v=2';
 import {renderSource,syncScroll} from './editor.js';
 
 const get=id=>document.getElementById(id);
@@ -45,18 +45,37 @@ function message(text,error=false) {
   status.textContent=text;
   status.classList.toggle('error',error);
 }
+function entryFile(project) {
+  const names=Object.keys(project);
+  return names.find(f=>/(^|\/)main\.(cpp|cc|cxx)$/i.test(f)) ?? names.find(f=>/\.(cpp|cc|cxx)$/i.test(f)) ?? names[0];
+}
 function show(name) {
   current=name;
   get('filename').textContent=name;
   source.value=files[name];
   source.readOnly=/^LICENSE(\.txt)?$/.test(name);
-  get('files').replaceChildren(...Object.keys(files).map(f=>{
+  const sidebar=get('files');
+  sidebar.replaceChildren();
+  const folders=new Map([['',sidebar]]);
+  for(const f of Object.keys(files)) {
+    const folder=f.slice(0,f.lastIndexOf('/')+1);
+    if(!folders.has(folder)) {
+      const group=document.createElement('div');
+      group.className='file-group';
+      const label=document.createElement('strong');
+      label.textContent=folder.slice(0,-1);
+      group.append(label);
+      folders.set(folder,group);
+    }
     const button=document.createElement('button');
-    button.textContent=f;
+    button.textContent=f.slice(folder.length);
+    button.title=f;
+    button.setAttribute('aria-label',f);
     button.setAttribute('aria-pressed',String(f===name));
     button.onclick=()=>show(f);
-    return button;
-  }));
+    folders.get(folder).append(button);
+  }
+  for(const [folder,group] of folders) if(folder) sidebar.append(group);
   get('remove').disabled=source.readOnly || Object.keys(files).filter(f=>!/^LICENSE(\.txt)?$/.test(f)).length===1;
   renderSource();
 }
@@ -70,10 +89,10 @@ function replace(next,template=false) {
   if (dirty && !confirm('Replace this project? Save a ZIP first to keep your edits.')) return;
   reset();
   files=next;
-  show(Object.hasOwn(files,'main.cpp')?'main.cpp':Object.keys(files)[0]);
+  show(entryFile(files));
   remember();
   if(template) {
-    show('auto.cpp');
+    show(Object.keys(files).find(f=>/(^|\/)auto\.cpp$/.test(f)));
     const offset=source.value.indexOf('//movement code');
     if(offset>=0) {
       source.focus();
@@ -97,7 +116,7 @@ source.onkeydown=e=>{
   if (e.key==='Enter' && (e.ctrlKey||e.metaKey)) {e.preventDefault();get('run').click();}
 };
 get('add').onclick=()=>{
-  const name=prompt('New file name','drive.cpp');
+  const name=prompt('New file name',current.slice(0,current.lastIndexOf('/')+1)+'drive.cpp');
   if(!name) return;
   try {checkName(name,files);} catch(e){message(e.message,true);return;}
   files[name]='';
@@ -108,12 +127,16 @@ get('add').onclick=()=>{
 get('remove').onclick=()=>{
   if(!confirm('Delete '+current+' from this project?')) return;
   delete files[current];
-  show(Object.keys(files)[0]);
+  show(entryFile(files));
   remember();
 };
 get('save').onclick=()=>{zip(files);dirty=false;};
-get('import').onclick=()=>get('project').click();
-get('project').onchange=async e=>{
+get('import').onclick=()=>{
+  if ('webkitdirectory' in get('project')) get('project').click();
+  else message('This browser cannot select folders. Choose Open files or ZIP to load your project.',true);
+};
+get('open-files').onclick=()=>get('project-files').click();
+get('project').onchange=get('project-files').onchange=async e=>{
   const selected=[...e.target.files];
   e.target.value='';
   if(!selected.length) return;
@@ -225,7 +248,7 @@ get('run').onclick=()=>{
   get('run').disabled=true;
   get('stop').disabled=false;
   try {
-    worker??=new Worker('./compile.js',{type:'module'});
+    worker??=new Worker('./compile.js?v=2',{type:'module'});
     worker.onerror=e=>fail(e.message||'Cannot start compiler.');
     worker.onmessage=({data})=>{
       if(data.running){message('Running…');limit(5000);}
@@ -254,7 +277,7 @@ else {
     if(stored && Object.keys(stored).length) {files=stored;dirty=true;}
   } catch { /* Storage is optional. */ }
 }
-show(Object.hasOwn(files,'main.cpp')?'main.cpp':Object.keys(files)[0]);
+show(entryFile(files));
 reset();
 scene.inspect();
 get('fit').click();

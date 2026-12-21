@@ -10,6 +10,8 @@
 #files { background: #f2f6f8; border-right: 1px solid #b8c8d3; overflow: auto; height: 0; min-height: 100%; }
 #files button { text-align: left; background: transparent; border: 0; width: 100%; overflow-wrap: anywhere; }
 #files button:hover { text-decoration: underline; }
+#files .file-group strong { display: block; padding: 4px 8px; color: #254964; background: #dce7ef; font-size: .9rem; overflow-wrap: anywhere; }
+#files .file-group button { padding-left: 18px; }
 #files [aria-pressed=true] { color: white; background: #24537a; }
 #filename { margin-right: auto; overflow-wrap: anywhere; }
 #source,#lines,#ink { font-size: .92rem; }
@@ -33,6 +35,8 @@
 @media(max-width: 960px) {
   .project-area { display: flex; flex-direction: column; }
   #files { display: flex; height: auto; min-height: 0; }
+  #files .file-group { display: flex; align-items: center; }
+  #files .file-group strong { white-space: nowrap; }
   #files button { width: auto; white-space: nowrap; }
   #field-options:not([hidden]) { flex-wrap: wrap; }
 }

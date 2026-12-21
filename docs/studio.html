@@ -9,7 +9,7 @@
   <link rel="icon" href="images/vexlearn-icon.png">
   <link rel="stylesheet" href="styles.css?v=9">
   <link rel="stylesheet" href="ide.css?v=5">
-  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="studio.css?v=2">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -34,7 +34,10 @@
     <div class="ide-title">
       <h1>Robot IDE</h1>
       <button id="template">Load VEXLearn template</button><button id="starter">Starter</button>
-      <button id="import">Open project</button><input type="file" accept=".cpp,.h,.hpp,.cc,.cxx,.zip" multiple hidden id="project">
+      <button id="import" title="Choose a project folder">Open project</button>
+      <input type="file" webkitdirectory multiple hidden id="project">
+      <button id="open-files">Open files or ZIP</button>
+      <input type="file" accept=".cpp,.h,.hpp,.cc,.cxx,.zip" multiple hidden id="project-files">
       <button id="save">Save ZIP</button>
       <a href="#manual">C++ reference</a>
       <a href="lesson-0.html">Start with the template</a>
@@ -196,7 +199,8 @@
     <h2 id="manual">Running a project</h2>
     <p>Start by changing Input to 30. The example reads it with <code>std::cin</code> and calls the function in route.cpp. Output shows text printed by your program and compiler errors. Input is read from the box at the start of a run.</p>
     <p>Choose <strong>Load VEXLearn template</strong> for the original source files. In auto.cpp, type <code>move(50, 0, 6);</code> inside <code>BlueRight()</code>, which starts empty. Run again and watch the Y reading. The template uses its own movement controller. Choose Starter to return to the short input example.</p>
-    <p>Open the template’s source and header files together or choose a ZIP. Files compile together by filename, so give each one a unique name and use includes such as <code>#include "vex.h"</code>. Keep one <code>main()</code>. For a competition project, the simulator calls the registered autonomous function once after 200 ms of waits. Check which routine it selects.</p>
+    <p>Choose <strong>Open project</strong> and select the folder containing <code>src</code> and <code>include</code>. The IDE reads C++ sources and headers from subfolders on your device. It skips build output and unrelated files. Use <strong>Open files or ZIP</strong> for individual files or an archive. Save ZIP keeps the source folders and leaves the original files untouched.</p>
+    <p>Keep one <code>main()</code>. Clang searches the source file’s folder, project <code>include</code> folders and the project root for quoted headers. For a competition project, the simulator calls the registered autonomous function once after 200 ms of waits. Check which routine it selects.</p>
     <p>Clang compiles C++17 to WebAssembly. For small projects include <code>learn.h</code> to use <code>move(50, 0, 6)</code>, <code>turn(90, 5)</code>, <code>Inertial.heading()</code> and <code>DistanceSensor.objectDistance(cm)</code>. For imported templates, change the controller gains in your own source. The first two motor groups drive the left and right sides.</p>
     <p>The <a href="v5-sim.h">simulator header</a> implements a subset of V5 calls. Screens, controller input, calibration and background threads are stubs. Use the <a href="setup.html">V5 toolchain</a> to deploy and test hardware.</p>
     <p id="camera-help">Drag to orbit or use the arrow keys. Choose Field for a full view, Robot to follow or Route to fit the path. Use + and − to zoom.</p>
@@ -212,6 +216,6 @@
     <p><a href="lib/NOTICE.txt">Software licenses</a></p>
   </main>
   <script src="script.js?v=7" defer></script>
-  <script type="module" src="studio.js"></script>
+  <script type="module" src="studio.js?v=2"></script>
 </body>
 </html>

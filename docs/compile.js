@@ -83,11 +83,24 @@ self.onmessage=async ({data:{files,input,options}})=>{
       const res=await fetch('./v5-sim.h');
       if(!res.ok) throw Error('Cannot load the simulator headers.');
       const tree={'v5.h':await res.text(),'v5_vcs.h':'','vex.h':'#include "v5.h"\n','learn.h':support,
-        'practice.h':'#pragma once\n#include "v5.h"\ninline void pickup(){sim(31);}\ninline void release(){sim(32);}\ninline void toggle(){sim(33);}\n',...files};
+        'practice.h':'#pragma once\n#include "v5.h"\ninline void pickup(){sim(31);}\ninline void release(){sim(32);}\ninline void toggle(){sim(33);}\n'};
+      // YoWASP expects nested directories. Keep quoted includes relative to their source.
+      const includes=new Set();
+      for (const [path,contents] of Object.entries(files)) {
+        const folders=path.split('/');
+        const name=folders.pop();
+        let dir=tree;
+        for (const [i,folder] of folders.entries()) {
+          if (!Object.hasOwn(dir,folder)) dir[folder]={};
+          dir=dir[folder];
+          if (folder.toLowerCase()==='include') includes.add('-I'+folders.slice(0,i+1).join('/'));
+        }
+        dir[name]=contents;
+      }
       const sources=Object.keys(files).filter(f=>/\.(cpp|cc|cxx)$/i.test(f));
       if(!sources.length) throw Error('Add a .cpp file with main().');
       await runClang(null,{}, {fetchProgress:()=>{}});
-      const out=await runClang(['clang++','-std=c++17','-O0','-I.','-ferror-limit=5',...sources,'-Wl,--max-memory=67108864','-o','robot.wasm'],tree,{stderr:write,stdout:write,fetchProgress:()=>{}});
+      const out=await runClang(['clang++','-std=c++17','-O0',...includes,'-I.','-ferror-limit=5',...sources,'-Wl,--max-memory=67108864','-o','robot.wasm'],tree,{stderr:write,stdout:write,fetchProgress:()=>{}});
       binary=await WebAssembly.compile(out['robot.wasm']);
       last=key;
     }
