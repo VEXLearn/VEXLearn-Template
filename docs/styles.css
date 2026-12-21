@@ -61,20 +61,6 @@ body {
 }
 
 /* ============================================================
-   Progress Bar
-   ============================================================ */
-#progress-bar {
-  position: fixed;
-  top: calc(var(--header-height) - 2px);
-  left: 0;
-  height: 2px;
-  background: #efb947;
-  z-index: 1000;
-  pointer-events: none;
-  transition: width 0.1s linear;
-}
-
-/* ============================================================
    Header and navigation
    ============================================================ */
 .site-header {
@@ -115,7 +101,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-inline: 19px;
+  padding-inline: 15px;
   color: white;
   text-decoration: none;
   font: 600 1rem/1.2 'Source Sans 3', 'Segoe UI', sans-serif;
@@ -143,15 +129,15 @@ body {
 }
 .nav-hamburger[aria-expanded="true"] { background: #ffecb6; }
 
-@media (max-width: 960px) {
+@media (max-width: 1070px) {
   .nav-inner { padding-right: 4px; }
-  .nav-links a { padding-inline: 12px; }
+  .nav-links a { padding-inline: 9px; }
 }
-@media (max-width: 800px) {
+@media (max-width: 940px) {
   .nav-logo { flex-basis: 164px; font-size: 1.2rem; }
   .nav-links a { padding-inline: 8px; font-size: .93rem; }
 }
-@media (max-width: 740px) {
+@media (max-width: 820px) {
   :root { --header-height: 82px; }
   .nav-inner { flex-wrap: wrap; padding: 0; }
   .nav-logo { height: 42px; flex-basis: auto; padding-inline: 12px; margin-right: auto; }
@@ -161,13 +147,17 @@ body {
   .nav-links a { width: 100%; padding: 0 3px; font-size: clamp(.82rem, 3.9vw, 1rem); }
   .nav-github, .nav-hamburger { font-size: .875rem; padding-inline: 10px; }
 }
+@media (max-width: 570px) {
+  .nav-detail { display: none; }
+  .nav-links a { font-size: clamp(.8rem, 3.65vw, 1rem); }
+}
 @media (max-width: 350px) {
   .nav-logo { gap: 5px; padding-inline: 7px; font-size: 1.12rem; }
   .nav-github, .nav-hamburger { padding-inline: 7px; }
 }
 
 @media print {
-  .site-header, #progress-bar, .sidebar { display: none; }
+  .site-header, .sidebar { display: none; }
   .layout, .layout .content { margin: 0; padding: 0; }
 }
 

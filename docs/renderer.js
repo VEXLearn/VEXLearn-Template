@@ -1,4 +1,5 @@
-import { equipment } from './arena.js';
+import { equipment } from './arena.js?v=2';
+import { nose } from './games.js';
 
 // The website ships one self-contained GLB. Its four meshes use the same
 // interleaved position, normal and color layout and 16-bit triangle indices.
@@ -49,7 +50,8 @@ layout(location=0) in vec3 position;
 layout(location=1) in vec3 normal;
 layout(location=2) in vec4 color;
 uniform vec4 part;
-uniform vec2 roll, heading, crate;
+uniform vec2 roll, heading;
+uniform vec3 crate;
 uniform vec3 base, eye, rightAxis, upAxis, forwardAxis;
 uniform vec2 lens;
 uniform float shadowSpan;
@@ -79,7 +81,7 @@ void main() {
     segment = position.z;
   } else {
     world = position;
-    if (kind == 4) world.xz += crate;
+    if (kind == 4) world += crate;
     norm = normal;
     paint = color.rgb;
   }
@@ -109,7 +111,7 @@ uniform int kind;
 uniform float radius, progress;
 uniform float boundary, beam;
 uniform int material, objects;
-uniform vec4 obstacles[4];
+uniform vec4 obstacles[12];
 uniform vec3 goal;
 uniform vec2 footprint;
 uniform bool custom;
@@ -293,15 +295,29 @@ export async function renderer(gl) {
       }
     };
   }
-  const imported = mesh(), fixed = mesh(), glass = mesh(), cube = mesh();
-  const boxes = new Float32Array(16);
+  const imported = mesh(), fixed = mesh(), glass = mesh(), cube = mesh(), gold = mesh(), cup = mesh(), flag = mesh();
+  const boxes = new Float32Array(48);
   let lastTrail, uploaded, layout;
   function solids(u, state) {
     if (!state.field) return;
     fixed.draw(u,3);
+    const game=state.pose.game;
+    if (game) {
+      function piece(p) {
+        gl.uniform3f(u.crate,p.x,p.lift||0,-p.y);
+        (p.cup?cup:p.color==='gold'?gold:cube).draw(u,4);
+      }
+      for (const item of state.field.blocks) {
+        if (item.kind!=='toggle' || !game.switches[item.x>0]) continue;
+        gl.uniform3f(u.crate,item.x,18,-item.y);
+        flag.draw(u,4);
+      }
+      game.pieces.forEach(piece);
+      if (game.held) piece({...game.held,...nose(state.pose,state.model?.length??42.72),lift:8});
+    }
     const box = state.pose.crate;
     if (box) {
-      gl.uniform2f(u.crate,box.x,-box.y);
+      gl.uniform3f(u.crate,box.x,0,-box.y);
       cube.draw(u,4);
     }
   }
@@ -343,6 +359,9 @@ export async function renderer(gl) {
       fixed.upload(pieces.fixed);
       glass.upload(pieces.glass);
       cube.upload(pieces.cube);
+      gold.upload(pieces.gold);
+      cup.upload(pieces.cup);
+      flag.upload(pieces.flag);
       layout = field.name;
     }
     if (state.shadows) {

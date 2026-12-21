@@ -1,0 +1,51 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.950
+¿Dónde termina un avance de 100 cm?
+Empieza en espuma a 8 V.
+
+2
+00:00:06.000 --> 00:00:11.950
+Busca la rama de 8 V en move().
+El giro usa otra función.
+
+3
+00:00:12.000 --> 00:00:17.950
+Lee el error en grados del motor.
+Resta la lectura del objetivo.
+
+4
+00:00:18.000 --> 00:00:23.950
+Quedan 50 grados.
+Con Kp = 1, el término P pide 50 V.
+
+5
+00:00:24.000 --> 00:00:29.950
+El límite es de 8 V.
+Con Kp = 0.10, P solo pide 5 V.
+
+6
+00:00:30.000 --> 00:00:35.950
+Mantén Ki en cero y Kd en uno.
+Anota el tiempo y la posición Y final.
+
+7
+00:00:36.000 --> 00:00:41.950
+El primer intento se pasa 25.96 cm.
+Con Kp = 0.10 se pasa 2.91 cm.
+
+8
+00:00:42.000 --> 00:00:47.950
+Con Kp = 0.03 termina más cerca.
+Comprueba si se agotó el tiempo.
+
+9
+00:00:48.000 --> 00:00:53.950
+El movimiento agotó su tiempo.
+Exige terminar a 3 cm o menos y a tiempo.
+
+10
+00:00:54.000 --> 00:00:59.950
+Solo la segunda prueba cumple las dos metas.
+Vuelve a medir en tu robot.

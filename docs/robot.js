@@ -1,6 +1,6 @@
 // Source coordinates become a right-handed frame with Y up and -Z forward.
 // Keep dimensions in centimeters and pass vertex positions to WebGL in meters.
-export function convertMesh(mesh, scale, up, direction) {
+export function convertMesh(mesh, scale, up, direction, part=false) {
   const axis = { X:0, Y:1, Z:2 };
   const y = axis[up], z = axis[direction.slice(-1)], x = 3 - y - z;
   if (x === y || y === z || !Number.isInteger(x) || ![.1,1,2.54,100].includes(scale)) {
@@ -18,7 +18,7 @@ export function convertMesh(mesh, scale, up, direction) {
   const size = high.map((v,i) => (v-low[i]) * scale);
   const width = size[x], height = size[y], length = size[z];
   const dimensions = [width,length,height].map(v => +v.toFixed(2)).join(' × ') + ' cm';
-  if (width < 3 || length < 3 || height < .1 || Math.max(...size) > 150) {
+  if ((!part && (width < 3 || length < 3)) || height < .1 || Math.max(...size) > 150) {
     throw new Error('This measures ' + dimensions + '. Check units and orientation. Use a complete robot up to 150 cm per side.');
   }
   const cx = (low[x]+high[x])/2, cz = (low[z]+high[z])/2;

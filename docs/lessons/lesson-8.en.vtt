@@ -1,0 +1,51 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.950
+Where will a 100 cm move stop?
+Start on foam tile at 8 V.
+
+2
+00:00:06.000 --> 00:00:11.950
+Find the 8 V branch in move().
+The turn gains live in another function.
+
+3
+00:00:12.000 --> 00:00:17.950
+Read the error in motor degrees.
+Subtract the encoder reading from the target.
+
+4
+00:00:18.000 --> 00:00:23.950
+Suppose 50 degrees remain.
+At Kp = 1, the P term asks for 50 V.
+
+5
+00:00:24.000 --> 00:00:29.950
+The output is limited to 8 V.
+Try Kp = 0.10. P alone now asks for 5 V.
+
+6
+00:00:30.000 --> 00:00:35.950
+Keep Ki at zero and Kd at one.
+Record the time and Y after braking.
+
+7
+00:00:36.000 --> 00:00:41.950
+The first run rolls 25.96 cm past.
+At Kp = 0.10 it goes 2.91 cm past.
+
+8
+00:00:42.000 --> 00:00:47.950
+Try Kp = 0.03. It ends closer.
+Check the timeout before choosing it.
+
+9
+00:00:48.000 --> 00:00:53.950
+The move ran out of time.
+Require a normal finish within 3 cm.
+
+10
+00:00:54.000 --> 00:00:59.950
+Only the middle run passes both tests.
+Measure again on your own drivetrain.

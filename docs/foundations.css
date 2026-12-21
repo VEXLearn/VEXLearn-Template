@@ -138,3 +138,7 @@
   .foundations .watch-guide { display: block; }
   .foundations .problems > li { break-inside: avoid; }
 }
+
+.watch-guide video { width: 100%; aspect-ratio: 16 / 9; background: #173f62; }
+.syllabus #complete-8 { grid-column: 1; }
+#complete-5 { row-gap: 9px; }

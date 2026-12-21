@@ -82,8 +82,8 @@ export function cameraView() {
     mode = next;
     const enabled = next === '3D' && Boolean(draw);
     holder.hidden = !enabled;
-    two.setAttribute('aria-pressed', String(!enabled));
-    three.setAttribute('aria-pressed', String(enabled));
+    two?.setAttribute('aria-pressed', String(!enabled));
+    three?.setAttribute('aria-pressed', String(enabled));
     get('grid-size').textContent = enabled ? 'Drag to orbit' : state.grid ? label : '';
     note.hidden = true;
     redraw();
@@ -91,7 +91,7 @@ export function cameraView() {
 
   function fallback() {
     select('2D');
-    note.textContent = '3D is unavailable here. The same program runs in the 2D view.';
+    note.textContent = !two ? 'This view needs WebGL 2. Check hardware acceleration or try another browser.' : '3D is unavailable here. The same program runs in the 2D view.';
     note.hidden = false;
   }
 
@@ -107,7 +107,7 @@ export function cameraView() {
     try {
       gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
       if (!gl || gl.isContextLost()) return fallback();
-      const { renderer } = await import('./renderer.js?v=4');
+      const { renderer } = await import('./renderer.js?v=5');
       draw = await renderer(gl);
       select(mode);
     } catch (error) {
@@ -124,8 +124,8 @@ export function cameraView() {
     if (mode === '3D') fallback();
   });
   new ResizeObserver(redraw).observe(holder);
-  two.addEventListener('click', () => choose('2D'));
-  three.addEventListener('click', () => choose('3D'));
+  two?.addEventListener('click', () => choose('2D'));
+  three?.addEventListener('click', () => choose('3D'));
 
   const cameras = ['fit','follow','overview'];
   function preset(name) {
@@ -183,7 +183,7 @@ export function cameraView() {
   function graphics() {
     state.shadows = get('cast').checked;
     state.grid = get('show-grid').checked;
-    get('grid-lines').setAttribute('visibility', state.grid ? 'visible' : 'hidden');
+    get('grid-lines')?.setAttribute('visibility', state.grid ? 'visible' : 'hidden');
     if (holder.hidden) get('grid-size').textContent = state.grid ? label : '';
     redraw();
   }

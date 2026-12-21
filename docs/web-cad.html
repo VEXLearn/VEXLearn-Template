@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Assemble a drivetrain in centimeters and test it in the Robot IDE.">
+  <link rel="canonical" href="https://vexlearn.github.io/VEXLearn-Template/web-cad.html">
+  <title>Web CAD | VEXLearn</title>
+  <link rel="icon" href="images/vexlearn-icon.png">
+  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="ide.css?v=5">
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Main navigation">
+      <a class="nav-logo" href="index.html" aria-label="VEXLearn home">
+        <img class="site-mark" src="images/vexlearn-icon.png" width="44" height="25" alt="">
+        <span class="nav-brand">VEXLearn</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="curriculum.html">Course</a></li>
+        <li><a href="studio.html"><span class="nav-detail">Robot&nbsp;</span>IDE</a></li>
+        <li><a href="web-cad.html"><span class="nav-detail">Web&nbsp;</span>CAD</a></li>
+        <li><a href="reader.html"><span class="nav-detail">Read&nbsp;</span>PDF</a></li>
+        <li><a href="guides.html">Guides</a></li>
+        <li><a href="setup.html">Setup</a></li>
+      </ul>
+      <a class="nav-github" href="https://github.com/VEXLearn/VEXLearn-Template">GitHub</a>
+    </nav>
+  </header>
+  <main class="workbench" id="main-content" tabindex="-1">
+    <div class="ide-title">
+      <h1>Web CAD</h1>
+      <button id="sample">Six-wheel chassis</button><button id="blank">New</button>
+      <button id="open">Open</button><input type="file" hidden id="project" accept=".json">
+      <button id="save">Save</button><button id="obj">Export OBJ</button>
+      <a href="#manual">Assembly help</a>
+      <button id="run">Send to Robot IDE</button>
+    </div>
+    <div class="bench assembly">
+      <section class="program-panel" aria-label="Assembly">
+        <div class="pane-title"><label>Part <select id="catalog"></select></label><button id="add">Add part</button></div>
+        <select id="parts" size="10" aria-label="Parts in this assembly"></select>
+        <div class="insert"><button id="copy">Duplicate</button><button id="remove">Remove</button></div>
+        <fieldset id="coords"><legend>Part center in cm</legend>
+          <label>Right X <input type="number" id="x" step="any" min="-60" max="60" required></label>
+          <label>Front Y <input type="number" id="y" step="any" min="-60" max="60" required></label>
+          <label>Up Z <input type="number" id="z" step="any" min="0" max="100" required></label>
+          <label>Yaw (°) <input type="number" id="yaw" step="any" min="-360" max="360" required></label>
+          <label>Grams <input type="number" id="grams" step="any" min="1" max="10000" required></label>
+          <label><input type="checkbox" id="snap"> Snap X and Y to 1.27 cm</label>
+        </fieldset>
+        <div id="status" role="status">Select a part to edit its position.</div>
+      </section>
+      <section class="field-panel" aria-label="3D preview">
+        <div class="pane-title"><h2>Assembly</h2><span id="grid-size"></span></div>
+        <div class="viewport">
+          <div class="scene" hidden>
+            <canvas id="world" width="560" height="370" tabindex="0" role="img" aria-label="3D robot view" aria-describedby="camera-help position"></canvas>
+            <div class="camera" role="group" aria-label="3D camera">
+              <button type="button" id="fit" title="Fit the assembly">Fit</button>
+              <button type="button" id="overview" title="Fit the whole field">Field</button>
+              <button type="button" id="follow" title="Follow the robot up close">Robot</button>
+              <button type="button" id="out" aria-label="Zoom out">−</button>
+              <button type="button" id="in" aria-label="Zoom in">+</button>
+            </div>
+          </div>
+          </div>
+          <p id="view-note" role="status" hidden></p>
+        <div id="position"></div>
+      </section>
+    </div>
+    <h2 id="manual">Build a drivetrain</h2>
+    <p id="camera-help">Select a part to highlight it. Use the center coordinates to move it. Drag to orbit and zoom with + and −. The red arrow points forward. Try duplicating a wheel and changing its Y coordinate, or start a new assembly.</p>
+    <p>Mass is the sum of the parts. Replace estimated grams with scale readings and add ballast for wires and fasteners. Save the editable assembly as JSON. OBJ stores the mesh in centimeters with Y up and negative Z forward.</p>
+    <p>Send to Robot IDE transfers the rigid shell and mass in this tab. Check the inferred track and wheel diameter, then set motor count and gearing. This editor allows overlapping parts and does not check joints or strength.</p>
+    <details class="ide-drawer">
+      <summary>Graphics</summary>
+      <div class="option-row">
+        <label>3D quality
+          <select id="quality">
+            <option value="low">Low power</option>
+            <option value="normal" selected>Balanced</option>
+            <option value="high">High detail</option>
+            <option value="custom">Custom</option>
+          </select>
+        </label>
+        <label>Resolution
+          <select id="pixels">
+            <option value="0.75">75%</option>
+            <option value="1">100%</option>
+            <option value="1.25" selected>125%</option>
+            <option value="1.5">150%</option>
+            <option value="2">200%</option>
+          </select>
+        </label>
+        <label><input id="cast" type="checkbox" checked> Cast shadows</label>
+        <label><input id="show-grid" type="checkbox" checked> Show grid</label>
+      </div>
+      <p>Choose Low power on a slower laptop. Graphics settings change what you see and leave your run intact.</p>
+    </details>
+    <p><a href="lib/NOTICE.txt">Software licenses</a></p>
+  </main>
+  <script src="script.js?v=7" defer></script>
+  <script type="module" src="web-cad.js"></script>
+</body>
+</html>

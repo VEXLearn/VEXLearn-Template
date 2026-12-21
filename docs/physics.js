@@ -1,3 +1,5 @@
+import { manipulate } from './games.js';
+
 // Centimeters, seconds and clockwise degrees. One controller update every 10 ms.
 const dt = .01, rad = Math.PI / 180, gravity = 981;
 const bound = (x,limit) => Math.min(limit,Math.max(-limit,x));
@@ -104,6 +106,7 @@ export function startPose(heading, field, model) {
   const pose = { x:0, y:0, h:heading, gyro:heading, angle:heading, left:0, right:0,
     encoderL:0,encoderR:0,velocity:0,seconds:0,piston:false,piston2:false,
     crate:field.blocks.find(b=>b.canPush), contact:'', pushed:false };
+  if (field.pieces) pose.game={pieces:field.pieces,switches:{}};
   pose.range = rangeCm(pose,field,model);
   return pose;
 }
@@ -129,12 +132,12 @@ function side(force, free, surface, inertia) {
 }
 
 export function drivetrain(settings) {
-  const { field, model, track, rpm, diameter, gear, mass, motors, drift, heading, kp, ki=0, kd } = settings;
+  const { moveP=1, moveI=0, moveD=1, field, model, track, rpm, diameter, gear, mass, motors, drift, heading, kp, ki=0, kd } = settings;
   if (![track,rpm,diameter,gear,mass,motors,drift,heading,kp,ki,kd].every(Number.isFinite) ||
       track < 5 || track > 100 || ![100,200,600].includes(rpm) || diameter < 2 || diameter > 20 ||
       gear < .25 || gear > 10 || mass < .5 || mass > 30 || !Number.isInteger(motors) ||
       motors < 1 || motors > 8 || Math.abs(drift) > 10 || heading < 0 || heading >= 360 ||
-      [kp,ki,kd].some(k => k < 0 || k > 30) || !Object.hasOwn(surfaces,settings.surface)) {
+      [kp,ki,kd,moveP,moveI,moveD].some(k => !Number.isFinite(k) || k < 0 || k > 30) || !Object.hasOwn(surfaces,settings.surface)) {
     error({line:1},'Check the drivetrain and sensor settings before running.');
   }
   const surface = surfaces[settings.surface];
@@ -202,8 +205,10 @@ export function drivetrain(settings) {
         const progress = (Math.abs(pose.encoderL)+Math.abs(pose.encoderR))/2;
         if (progress >= total) { complete = true; break; }
         const error = Math.sign(args[0])*(total-progress);
-        let base = bound(error + (error-previous),volts);
+        if (Math.abs(lastVoltage) < volts) integral += error;
+        let base = bound(moveP*error + moveI*integral + moveD*(error-previous),volts);
         if (!stop && progress >= total/2 && Math.abs(base)<args[3]) base = Math.sign(base || error)*args[3];
+        lastVoltage = base;
         const steer = bound(correction * (requested === 0 ? .7 : 3), Math.abs(base)*.8);
         l = bound(base+steer,volts);
         r = bound(base-steer,volts);
@@ -256,6 +261,9 @@ export function drivetrain(settings) {
       step.samples = [pose];
       if (step.name === 'turn' || step.name === 'move') {
         motion(step);
+      } else if (['pickup','release','toggle'].includes(step.name)) {
+        pose=manipulate(field,pose,(model||defaultBody).length,step.name);
+        step.samples.push(pose);
       } else if (step.name === 'wait') {
         const count = Math.round(step.duration/10);
         for (let i = 0; i < count; i++) advance(step,demandL,demandR);

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Compile C++17, run a VEXLearn autonomous routine and watch the robot drive in 3D.">
+  <link rel="canonical" href="https://vexlearn.github.io/VEXLearn-Template/studio.html">
+  <title>Robot IDE | VEXLearn</title>
+  <link rel="icon" href="images/vexlearn-icon.png">
+  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="ide.css?v=5">
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Main navigation">
+      <a class="nav-logo" href="index.html" aria-label="VEXLearn home">
+        <img class="site-mark" src="images/vexlearn-icon.png" width="44" height="25" alt="">
+        <span class="nav-brand">VEXLearn</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="curriculum.html">Course</a></li>
+        <li><a href="studio.html"><span class="nav-detail">Robot&nbsp;</span>IDE</a></li>
+        <li><a href="web-cad.html"><span class="nav-detail">Web&nbsp;</span>CAD</a></li>
+        <li><a href="reader.html"><span class="nav-detail">Read&nbsp;</span>PDF</a></li>
+        <li><a href="guides.html">Guides</a></li>
+        <li><a href="setup.html">Setup</a></li>
+      </ul>
+      <a class="nav-github" href="https://github.com/VEXLearn/VEXLearn-Template">GitHub</a>
+    </nav>
+  </header>
+  <main class="workbench" id="main-content" tabindex="-1">
+    <div class="ide-title">
+      <h1>Robot IDE</h1>
+      <button id="template">Load VEXLearn template</button><button id="starter">Starter</button>
+      <button id="import">Open project</button><input type="file" accept=".cpp,.h,.hpp,.cc,.cxx,.zip" multiple hidden id="project">
+      <button id="save">Save ZIP</button>
+      <a href="#manual">C++ reference</a>
+      <a href="lesson-0.html">Start with the template</a>
+    </div>
+    <div class="ide-actions">
+      <button id="run">Run</button><button id="stop" disabled>Stop</button><button id="reset">Reset robot</button>
+        <label>Start
+          <input id="heading" type="number" value="0" min="0" max="359.99" step="0.01" aria-label="Starting heading in degrees" required>°
+        </label>
+        <label>Playback
+          <select id="speed">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+            <option value="4">4×</option>
+            <option value="0">Instant</option>
+          </select>
+        </label>
+        <div id="field-options">
+          <label>Field
+            <select id="layout">
+              <option value="open">Open</option>
+              <option value="override">Override 2026</option>
+              <option value="pushback">Push Back 2025</option>
+              <option value="stakes">High Stakes 2024</option>
+              <option value="practice">Practice</option>
+              <option value="range">Barrier</option>
+              <option value="push">Cube</option>
+              <option value="gates">Gate</option>
+            </select>
+          </label>
+          <label>Surface
+            <select id="surface">
+              <option value="tile">Foam tile</option>
+              <option value="carpet">Carpet</option>
+              <option value="slick">Slippery</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+    <div id="drill" hidden><span id="rules"></span> <button id="load-drill">Load scoring example</button>
+      <label>Score at <select id="clock"><option value="120">Program end</option><option value="15">15 s</option><option value="60">60 s</option></select></label></div>
+    <div class="bench">
+      <section class="program-panel" aria-label="Project editor">
+        <div class="pane-title"><h2 id="filename">main.cpp</h2>
+          <button id="add">Add file</button><button id="remove">Delete file</button>
+        </div>
+        <div class="project-area">
+          <div id="files" role="group" aria-label="Project files"></div>
+          <div class="code-area">
+            <div id="lines" aria-hidden="true"></div>
+            <div class="editor">
+              <pre id="ink" aria-hidden="true"></pre>
+              <textarea id="source" aria-label="C++ source" aria-describedby="draft-note" placeholder="// C++17" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off" maxlength="500000"></textarea>
+            </div>
+          </div>
+        </div>
+        <div id="status" role="status">Press Run to compile with Clang. The first run downloads about 27 MB.</div>
+      </section>
+      <section class="field-panel" aria-label="3D preview">
+        <div class="pane-title"><h2>Robot view</h2><span id="grid-size"></span></div>
+        <div class="viewport">
+          <div class="scene" hidden>
+            <canvas id="world" width="560" height="370" tabindex="0" role="img" aria-label="3D robot view" aria-describedby="camera-help position"></canvas>
+            <div class="camera" role="group" aria-label="3D camera">
+              <button type="button" id="fit" title="Fit the route">Route</button>
+              <button type="button" id="overview" title="Fit the whole field">Field</button>
+              <button type="button" id="follow" title="Follow the robot up close">Robot</button>
+              <button type="button" id="out" aria-label="Zoom out">−</button>
+              <button type="button" id="in" aria-label="Zoom in">+</button>
+            </div>
+          </div>
+          </div>
+          <p id="view-note" role="status" hidden></p>
+        <div id="position"></div>
+        <div id="score" hidden></div>
+        <div class="console">
+          <label for="input">Input<textarea id="input" spellcheck="false" maxlength="65536">50</textarea></label>
+          <label for="output">Output<textarea id="output" readonly spellcheck="false"></textarea></label>
+        </div>
+      </section>
+    </div>
+    <p id="draft-note">Ctrl+Enter runs the project. Files stay in this tab. Save a source ZIP before closing. <a href="web-cad.html">Build a robot in Web CAD</a>.</p>
+    <details class="ide-drawer" id="drivetrain">
+      <summary>Drivetrain and sensors</summary>
+      <p>Match the settings to your robot. Each change resets the run and keeps the code. Measurements affect the simulation while the drawing keeps its original proportions.</p>
+      <div class="parameters">
+        <label>Mass (kg) <input id="mass" type="number" value="6" min="0.5" max="30" step="any" required></label>
+        <label>Track width (cm) <input id="track-width" name="track" type="number" value="30.48" min="5" max="100" step="any" required></label>
+        <label>Wheel diameter (cm) <input id="diameter" type="number" value="8.255" min="2" max="20" step="any" required></label>
+        <label>Motors per side <input id="motors" type="number" value="3" min="1" max="8" required></label>
+        <label>Motor speed (rpm) <select id="rpm"><option>100</option><option>200</option><option selected>600</option></select></label>
+        <label>Motor turns per wheel turn <input id="gear" type="number" value="1.3333333333333333" min="0.25" max="10" step="any" required></label>
+        <label>Move Kp <input id="moveP" type="number" value="1" min="0" max="30" step="any" required></label>
+        <label>Move Ki <input id="moveI" type="number" value="0" min="0" max="30" step="any" required></label>
+        <label>Move Kd <input id="moveD" type="number" value="1" min="0" max="30" step="any" required></label>
+        <label>Turn Kp <input id="kp" type="number" value="1" min="0" max="30" step="any" required></label>
+        <label>Turn Ki <input id="ki" type="number" value="0" min="0" max="30" step="any" required></label>
+        <label>Turn Kd <input id="kd" type="number" value="1" min="0" max="30" step="any" required></label>
+        <label>Inertial drift (° per second) <input id="drift" type="number" value="0" min="-10" max="10" step="any" required></label>
+      </div>
+      <div class="option-row">
+        <label><input type="checkbox" id="show-beam"> Show distance sensor line</label>
+        <button id="factory" type="button">Restore drivetrain defaults</button>
+      </div>
+      <p>Measure track width between the left and right wheel centerlines. The starting ratio is four motor turns for three wheel turns. The turn controller samples every 10 ms. Try changing just Kd from 1 to 5.</p>
+    </details>
+    <details class="ide-drawer" id="robot-setup">
+      <summary>Robot model and CAD import</summary>
+      <p><strong id="robot-name">VEXLearn six-wheel chassis</strong></p>
+      <p>Export the assembled robot as one STL, OBJ or uncompressed GLB file. Choose a mesh up to 16 MiB and 200,000 triangles. Your file stays in this browser and clears when you leave.</p>
+      <div class="option-row">
+        <label>Robot file <input id="model-file" type="file" accept=".stl,.obj,.glb"></label>
+        <button type="button" id="default-model">Use six-wheel robot</button>
+      </div>
+      <div id="orient" hidden>
+        <p id="model-name"></p>
+        <div class="option-row">
+          <label>File units <select id="model-unit"><option value="0.1">mm</option><option value="1">cm</option><option value="2.54">inches</option><option value="100">meters</option></select></label>
+          <label>Up <select id="model-up"><option value="Z">+Z</option><option value="Y">+Y</option><option value="X">+X</option></select></label>
+          <label>Forward <select id="model-front"></select></label>
+          <button type="button" id="apply-model" disabled>Use this robot</button>
+        </div>
+      </div>
+      <p id="model-status" role="status"></p>
+      <p>Imported parts travel together as one rigid body. Check that the red arrow points forward and that the rectangular outline fits the chassis. A mesh supplies dimensions, but cannot determine your gearing or wheel grip.</p>
+      <details>
+        <summary>Exporting from a CAD program</summary>
+        <p>In <a href="https://cad.onshape.com/help/Content/File/exporting_files.htm">Onshape</a>, export the assembly as a single STL or turn off GLB compression. In <a href="https://help.autodesk.com/view/fusion360/ENU/?contextId=MESH-SAVE-AS-MESH">Fusion</a>, use Save As Mesh and choose STL or OBJ. Export native STEP designs as a mesh first.</p>
+        <p>Check units before applying. A robot 400 mm long should measure 40 cm. Material libraries, linked resources, textures and joint animation are omitted. Applying a robot restarts the run and keeps your code.</p>
+      </details>
+    </details>
+    <details class="ide-drawer">
+      <summary>Graphics</summary>
+      <div class="option-row">
+        <label>3D quality
+          <select id="quality">
+            <option value="low">Low power</option>
+            <option value="normal" selected>Balanced</option>
+            <option value="high">High detail</option>
+            <option value="custom">Custom</option>
+          </select>
+        </label>
+        <label>Resolution
+          <select id="pixels">
+            <option value="0.75">75%</option>
+            <option value="1">100%</option>
+            <option value="1.25" selected>125%</option>
+            <option value="1.5">150%</option>
+            <option value="2">200%</option>
+          </select>
+        </label>
+        <label><input id="cast" type="checkbox" checked> Cast shadows</label>
+        <label><input id="show-grid" type="checkbox" checked> Show grid</label>
+      </div>
+      <p>Choose Low power on a slower laptop. Graphics settings change what you see and leave your run intact.</p>
+    </details>
+    <h2 id="manual">Running a project</h2>
+    <p>Start by changing Input to 30. The example reads it with <code>std::cin</code> and calls the function in route.cpp. Output shows text printed by your program and compiler errors. Input is read from the box at the start of a run.</p>
+    <p>Choose <strong>Load VEXLearn template</strong> for the original source files. In auto.cpp, type <code>move(50, 0, 6);</code> inside <code>BlueRight()</code>, which starts empty. Run again and watch the Y reading. The template uses its own movement controller. Choose Starter to return to the short input example.</p>
+    <p>Open the template’s source and header files together or choose a ZIP. Files compile together by filename, so give each one a unique name and use includes such as <code>#include "vex.h"</code>. Keep one <code>main()</code>. For a competition project, the simulator calls the registered autonomous function once after 200 ms of waits. Check which routine it selects.</p>
+    <p>Clang compiles C++17 to WebAssembly. For small projects include <code>learn.h</code> to use <code>move(50, 0, 6)</code>, <code>turn(90, 5)</code>, <code>Inertial.heading()</code> and <code>DistanceSensor.objectDistance(cm)</code>. For imported templates, change the controller gains in your own source. The first two motor groups drive the left and right sides.</p>
+    <p>The <a href="v5-sim.h">simulator header</a> implements a subset of V5 calls. Screens, controller input, calibration and background threads are stubs. Use the <a href="setup.html">V5 toolchain</a> to deploy and test hardware.</p>
+    <p id="camera-help">Drag to orbit or use the arrow keys. Choose Field for a full view, Robot to follow or Route to fit the path. Use + and − to zoom.</p>
+    <h2>Practice referee</h2>
+    <p>Select a season and load its scoring example. The drill starts in the center, facing a red piece at Y 32 cm and a goal at Y 105 cm. Include <code>practice.h</code> and call <code>pickup()</code>, <code>release()</code> or <code>toggle()</code>. The intake reaches 7 cm beyond the nose and can grab one loose piece within 15 cm. Deliver within 9 cm of the goal footprint.</p>
+    <p>These reduced layouts score one robot’s deliveries. Loose pieces pass under the chassis until collected. Fixed goals block it. The Push Back drill counts three blocks in the white zone as control. High Stakes uses fixed stakes and signed corner scores. In Override, each pin exposes one scoring half. Cups fit over pins and let you add another. The two side switches each control the nearest gold goal. Choose a time limit to freeze scoring while the remaining route plays. Opponents, penalties, endgame and autonomous bonuses are outside these drills.</p>
+    <details class="ide-drawer">
+      <summary>What the physics model estimates</summary>
+      <p>The original chassis has six 3.25-inch wheels. A differential drive model advances every 10 ms using separate wheel speeds, approximate <a href="https://kb.vex.com/hc/en-us/articles/360060929971-Understanding-V5-Smart-Motors">motor torque</a>, rolling drag and a grip limit. The three surfaces use illustrative values. The default 6 kg mass is an estimate.</p>
+      <p>The <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp">template controller</a> uses average absolute encoder rotation for moves and inertial feedback for turns. Turn gains are adjustable here. Try <code>move(40, 0, 6, 3, false);</code> for a coasting exit. A turn has 2 seconds to settle and a move has about 7 seconds. The simulator also limits the braking wait to 2 seconds and each run to 2 simulated minutes.</p>
+      <p>Collisions use the robot’s rectangular footprint, including extended bars on the built-in robot. A solid impact stops the chassis. The cube slides without spinning. The model skips suspension, tipping, battery sag and individual moving parts on imported robots. Recheck performance on your own hardware with the <a href="curriculum.html#module-6">reliability lab</a>.</p>
+    </details>
+    <p><a href="lib/NOTICE.txt">Software licenses</a></p>
+  </main>
+  <script src="script.js?v=7" defer></script>
+  <script type="module" src="studio.js"></script>
+</body>
+</html>

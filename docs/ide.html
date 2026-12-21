@@ -3,11 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Write a VEXLearn C++ route in a blank editor or start with an example. Run it on a 3D six-wheel robot, then check the path on a 2D grid.">
+  <meta name="description" content="Practice a route from a VEXLearn lesson. Run it on a 3D six-wheel robot, then check the path on a 2D grid.">
   <link rel="canonical" href="https://vexlearn.github.io/VEXLearn-Template/ide.html">
-  <title>Robot IDE for VEX V5 C++ - VEXLearn</title>
+  <title>Course simulator | VEXLearn</title>
+  <script>
+    if (!new URLSearchParams(location.search).get('example')) location.replace('studio.html');
+  </script>
   <link rel="icon" href="images/vexlearn-icon.png">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
   <link rel="stylesheet" href="ide.css?v=5">
 </head>
 <body>
@@ -20,8 +23,9 @@
       </a>
       <ul class="nav-links">
         <li><a href="curriculum.html">Course</a></li>
-        <li><a href="ide.html">Robot IDE</a></li>
-        <li><a href="reader.html">Read PDF</a></li>
+        <li><a href="studio.html"><span class="nav-detail">Robot&nbsp;</span>IDE</a></li>
+        <li><a href="web-cad.html"><span class="nav-detail">Web&nbsp;</span>CAD</a></li>
+        <li><a href="reader.html"><span class="nav-detail">Read&nbsp;</span>PDF</a></li>
         <li><a href="guides.html">Guides</a></li>
         <li><a href="setup.html">Setup</a></li>
       </ul>
@@ -30,7 +34,7 @@
   </header>
   <main class="workbench" id="main-content" tabindex="-1">
     <div class="ide-title">
-      <h1>Robot IDE</h1>
+      <h1>Course simulator</h1>
       <label>Example
         <select id="example">
           <option value="free">Blank editor</option>
@@ -46,6 +50,8 @@
             <option value="driver">Mix the drive motors</option>
             <option value="sensor">Stop before a wall</option>
             <option value="tuning">Tune a turn</option>
+            <option value="distance">Tune a straight move</option>
+            <option value="coasting">Coast into a turn</option>
             <option value="traction">Braking distance</option>
             <option value="push">Push a cube</option>
             <option value="gates">Through the gate</option>
@@ -224,6 +230,9 @@
         <label>Motors per side <input id="motors" type="number" value="3" min="1" max="8" required></label>
         <label>Motor speed (rpm) <select id="rpm"><option>100</option><option>200</option><option selected>600</option></select></label>
         <label>Motor turns per wheel turn <input id="gear" type="number" value="1.3333333333333333" min="0.25" max="10" step="any" required></label>
+        <label>Move Kp <input id="moveP" type="number" value="1" min="0" max="30" step="any" required></label>
+        <label>Move Ki <input id="moveI" type="number" value="0" min="0" max="30" step="any" required></label>
+        <label>Move Kd <input id="moveD" type="number" value="1" min="0" max="30" step="any" required></label>
         <label>Turn Kp <input id="kp" type="number" value="1" min="0" max="30" step="any" required></label>
         <label>Turn Ki <input id="ki" type="number" value="0" min="0" max="30" step="any" required></label>
         <label>Turn Kd <input id="kd" type="number" value="1" min="0" max="30" step="any" required></label>
@@ -336,7 +345,7 @@
     </details>
     <p><a href="turn.html">Try the paper route</a> or <a href="curriculum.html">return to Foundations</a>.</p>
   </main>
-  <script src="script.js?v=5" defer></script>
-  <script type="module" src="ide.js?v=5"></script>
+  <script src="script.js?v=7" defer></script>
+  <script type="module" src="ide.js?v=6"></script>
 </body>
 </html>

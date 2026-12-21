@@ -1,0 +1,51 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.950
+¿Puede girar mientras avanza?
+Sigue los dos últimos argumentos de move().
+
+2
+00:00:06.000 --> 00:00:11.950
+El cuarto número es el voltaje de salida.
+El último valor decide si frena.
+
+3
+00:00:12.000 --> 00:00:17.950
+Empieza con stop en true.
+El voltaje mínimo queda desactivado.
+
+4
+00:00:18.000 --> 00:00:23.950
+El frenado necesita tiempo y espacio.
+El centro llega a Y = 67.71 cm.
+
+5
+00:00:24.000 --> 00:00:29.950
+Cambia solo true a false.
+Conserva la meta de 50 cm y el límite de 6 V.
+
+6
+00:00:30.000 --> 00:00:35.950
+En la segunda mitad del avance,
+la petición mínima ahora es de 3 V.
+
+7
+00:00:36.000 --> 00:00:41.950
+Al salir, los motores giran libres.
+El robot aún tiene velocidad.
+
+8
+00:00:42.000 --> 00:00:47.950
+El giro empieza cerca de Y = 50.50 cm.
+El centro se desplaza durante el giro.
+
+9
+00:00:48.000 --> 00:00:53.950
+Compara los finales en espuma.
+¿Cuál termina más a la derecha?
+
+10
+00:00:54.000 --> 00:00:59.950
+Aquí se ahorran 0.77 segundos.
+Comprueba el espacio antes de elegir.

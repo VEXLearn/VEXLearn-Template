@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Your robot has 100 cm to reach a line. Its encoders hit the target but the wheels keep rolling. How early should the controller start easing off?">
+  <link rel="canonical" href="https://vexlearn.github.io/VEXLearn-Template/lesson-8.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Tune straight movement with PID | VEX V5 C++ lesson 3.1b | VEXLearn">
+  <meta property="og:description" content="Your robot has 100 cm to reach a line. Its encoders hit the target but the wheels keep rolling. How early should the controller start easing off?">
+  <meta property="og:url" content="https://vexlearn.github.io/VEXLearn-Template/lesson-8.html">
+  <meta property="og:image" content="https://vexlearn.github.io/VEXLearn-Template/images/vexlearn-icon.png">
+  <title>Tune straight movement with PID | VEX V5 C++ lesson 3.1b | VEXLearn</title>
+  <link rel="icon" href="images/vexlearn-icon.png">
+  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="foundations.css?v=2">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Main navigation">
+      <a class="nav-logo" href="index.html" aria-label="VEXLearn home">
+        <img class="site-mark" src="images/vexlearn-icon.png" width="44" height="25" alt="">
+        <span class="nav-brand">VEXLearn</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="curriculum.html" aria-current="location">Course</a></li>
+        <li><a href="studio.html"><span class="nav-detail">Robot&nbsp;</span>IDE</a></li>
+        <li><a href="web-cad.html"><span class="nav-detail">Web&nbsp;</span>CAD</a></li>
+        <li><a href="reader.html"><span class="nav-detail">Read&nbsp;</span>PDF</a></li>
+        <li><a href="guides.html">Guides</a></li>
+        <li><a href="setup.html">Setup</a></li>
+      </ul>
+      <button class="nav-hamburger" type="button" aria-controls="guide-sidebar" aria-expanded="false" hidden>Contents</button>
+      <a class="nav-github" href="https://github.com/VEXLearn/VEXLearn-Template">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="guide-sidebar" aria-label="Page contents">
+      <div class="toc-title">Foundations</div>
+      <ul class="toc-list">
+        <li><a href="curriculum.html#progress">Course progress</a></li>
+        <li><a href="curriculum.html#part-1">Module 1. Read the template</a></li>
+        <li class="toc-sub"><a href="lesson-0.html">1.1 Open the template</a></li>
+        <li class="toc-sub"><a href="lesson-1.html">1.2 Variables and limits</a></li>
+        <li class="toc-sub"><a href="lesson-2.html">1.3 Find a function</a></li>
+        <li><a href="curriculum.html#part-2">Module 2. Program the drivetrain</a></li>
+        <li class="toc-sub"><a href="lesson-3.html">2.1 Joystick input</a></li>
+        <li class="toc-sub"><a href="lesson-4.html">2.2 Absolute headings</a></li>
+        <li><a href="curriculum.html#part-3">Module 3. Test your own route</a></li>
+        <li class="toc-sub"><a href="lesson-5.html">3.1 Tune a turn</a></li>
+        <li class="toc-sub"><a href="#overview" class="current-lesson" aria-current="page">3.1b Tune a straight move</a></li>
+        <li class="toc-sub"><a href="lesson-6.html">3.2 Test reliability</a></li>
+        <li class="toc-sub"><a href="lesson-7.html">3.3 Autonomous project</a></li>
+        <li><a href="curriculum.html#part-4">Module 4. Refine and diagnose</a></li>
+        <li class="toc-sub"><a href="lesson-9.html">4.1 Coasting exits</a></li>
+        <li class="toc-sub"><a href="lesson-10.html">4.2 Screen diagnostics</a></li>
+        <li class="toc-divider" aria-hidden="true"></li>
+        <li><a href="#video">Video chapters</a></li>
+        <li><a href="#worked">Worked example</a></li>
+        <li><a href="#practice">Practice problems</a></li>
+        <li><a href="#lab">Lab</a></li>
+      </ul>
+    </aside>
+
+    <main class="content foundations" id="main-content" tabindex="-1">
+      <nav class="book-nav" aria-label="Lessons" id="overview">
+        <a href="lesson-5.html">&#8592; Lesson 3.1</a>
+        <a href="curriculum.html#part-3">Module 3</a>
+        <a href="lesson-6.html">Next lesson 3.2 &#8594;</a>
+      </nav>
+      <p class="chapter">Foundations lesson 3.1b</p>
+      <h1>Tune straight movement with PID</h1>
+      <p>Your robot has 100 cm to reach a line. Its encoders hit the target but the wheels keep rolling. How early should the controller start easing off?</p>
+      <section class="watch-guide" id="video" aria-labelledby="segments">
+        <video controls playsinline preload="metadata" src="lessons/lesson-8.mp4" aria-label="Tune straight movement with PID">
+          <track kind="captions" srclang="en" label="English" src="lessons/lesson-8.en.vtt">
+          <track kind="captions" srclang="es" label="Español" src="lessons/lesson-8.es.vtt">
+        </video>
+        <div>
+          <h2 id="segments">Video chapters</h2>
+          <ol>
+            <li><a href="lessons/lesson-8.mp4#t=0" data-time="0"><time datetime="PT0S">0:00</time><span>Choose the move gains</span></a></li>
+            <li><a href="lessons/lesson-8.mp4#t=12" data-time="12"><time datetime="PT12S">0:12</time><span>Motor degrees</span></a></li>
+            <li><a href="lessons/lesson-8.mp4#t=24" data-time="24"><time datetime="PT24S">0:24</time><span>Voltage limit</span></a></li>
+            <li><a href="lessons/lesson-8.mp4#t=36" data-time="36"><time datetime="PT36S">0:36</time><span>Compare stops</span></a></li>
+            <li><a href="lessons/lesson-8.mp4#t=48" data-time="48"><time datetime="PT48S">0:48</time><span>Check the timeout</span></a></li>
+          </ol>
+          <p class="course-note">Silent with English and Spanish captions.</p>
+        </div>
+      </section>
+      <h2 id="worked">Work in motor degrees</h2>
+      <pre tabindex="0"><code>move(100, 0, 8);
+double degrees = LeftMotor_group.position(deg);</code></pre>
+      <p>Find the 8 V branch of <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp#L127-L170">move in movement.cpp</a>. The template selects gains by voltage limit. Changing the gains in <code>turn</code> will leave this move alone.</p>
+      <p>A 3.25 inch wheel travels about 25.93 cm each revolution. With four motor turns for three wheel turns, the encoder target is 100 ÷ 25.93 × (4 ÷ 3) × 360, about 1,851°. The template subtracts the average of the two absolute encoder readings. Wheel slip can make that estimate disagree with a tape measure.</p>
+      <p>Suppose 50 motor degrees remain. With Kp at 1 the proportional term requests 50 V. The 8 V limit clips it. With Kp at 0.10 it asks for 5 V. If the previous error was 52°, Kd at 1 adds 50 − 52 = −2 V. With Ki at zero the combined request is 3 V before steering correction.</p>
+      <h2>Test one gain at a time</h2>
+      <p><a href="ide.html?example=distance&amp;starter=1">Open the straight movement lab</a>. Run on foam tile. Under <strong>Drivetrain and sensors</strong> change only Move Kp. Leave Move Ki at 0 and Move Kd at 1. Require a stop within 3 cm and a normal finish.</p>
+      <div class="table-container" tabindex="0"><table>
+        <thead><tr><th>Move Kp</th><th>Final Y</th><th>Time</th><th>Result</th></tr></thead>
+        <tbody><tr><td>1</td><td>125.96 cm</td><td>1.93 s</td><td>Too far</td></tr>
+        <tr><td>0.10</td><td>102.91 cm</td><td>1.59 s</td><td>Pass</td></tr>
+        <tr><td>0.03</td><td>99.82 cm</td><td>7.12 s</td><td>Timed out</td></tr></tbody>
+      </table></div>
+      <p>The <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/movement.cpp#L186-L228">move loop</a> checks about every 10 ms. It exits on reaching the encoder target or after about seven seconds. Braking and settling add time. Check the execution log before trusting the smallest error.</p>
+      <p>Now hold Kp at 0.10 and reduce Kd to 0.2. The simulated finish moves to 123.18 cm. Restore Kd before testing another gain. Consider integral action only after checking for persistent error, wheel calibration and slip. Accumulated error can keep the motors pushing past the line.</p>
+      <h2 id="practice">Check your understanding</h2>
+      <div class="checklist-progress" aria-label="Lesson 3.1b problems">
+        <div class="checklist-progress-bar"><div class="checklist-progress-fill"></div></div>
+        <div class="checklist-progress-text">0 of 3 done</div>
+      </div>
+      <ul class="checklist problems" data-storage-key="vexlearn-practice-8-v1">
+        <li data-check-id="q1">
+          <div><strong>1. Read two encoders</strong>
+            <p>The left reads 1,800° and the right 1,840°. How far from a 1,851° target is the average?</p>
+            <details class="answer"><summary>Check your answer</summary><p>The average is 1,820°. The remaining error is 31 motor degrees.</p></details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 1 solved"> Solved</label>
+        </li>
+        <li data-check-id="q2">
+          <div><strong>2. Predict a correction</strong>
+            <p>If error falls from 31° to 30°, what is the request at Kp 0.10, Ki 0 and Kd 1?</p>
+            <details class="answer"><summary>Check your answer</summary><p>3 V from P and −1 V from D give 2 V before steering.</p></details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 2 solved"> Solved</label>
+        </li>
+        <li data-check-id="q3">
+          <div><strong>3. Pick a gain</strong>
+            <p>Which row would you take to a controlled hardware trial?</p>
+            <details class="answer"><summary>Check your answer</summary><p>0.10 alone meets both criteria in this simulation. A timeout could delay every command that follows.</p></details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 3 solved"> Solved</label>
+        </li>
+      </ul>
+      <h2 id="lab">Try it on your route</h2>
+      <p>Repeat at 50 cm and 100 cm with the same voltage limit. Log the gains, final Y, time, timeout and signed error in the <a href="curriculum/module-5-pid-lab.pdf">PID worksheet</a>. Check both directions on your own robot and record actual travel separately.</p>
+      <ul class="checklist lesson-done" data-storage-key="vexlearn-movement-v1">
+        <li data-check-id="lesson-8"><label><input type="checkbox"> Lesson 3.1b complete</label></li>
+      </ul>
+      <nav class="book-nav bottom" aria-label="Continue">
+        <a href="curriculum.html#complete-8">View course progress</a>
+        <a href="lesson-6.html">Next lesson 3.2 &#8594;</a>
+      </nav>
+    </main>
+  </div>
+  <script src="script.js?v=7" defer></script>
+</body>
+</html>

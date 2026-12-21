@@ -1,0 +1,51 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.950
+Can the robot turn while rolling?
+Follow the last two arguments of move().
+
+2
+00:00:06.000 --> 00:00:11.950
+The fourth number is the exit voltage.
+The last switch chooses whether to brake.
+
+3
+00:00:12.000 --> 00:00:17.950
+Start with stop set to true.
+The exit floor is disabled.
+
+4
+00:00:18.000 --> 00:00:23.950
+Braking takes time and space.
+The center reaches Y = 67.71 cm.
+
+5
+00:00:24.000 --> 00:00:29.950
+Change only true to false.
+Keep the 50 cm target and the 6 V limit.
+
+6
+00:00:30.000 --> 00:00:35.950
+In the second half of the move,
+the minimum drive request is now 3 V.
+
+7
+00:00:36.000 --> 00:00:41.950
+At the exit, the motors coast.
+The robot still has forward speed.
+
+8
+00:00:42.000 --> 00:00:47.950
+The turn starts near Y = 50.50 cm.
+The center drifts while the robot turns.
+
+9
+00:00:48.000 --> 00:00:53.950
+Compare the endpoints on foam tile.
+Which route finishes farther right?
+
+10
+00:00:54.000 --> 00:00:59.950
+Coasting saves 0.77 seconds here.
+Check clearance before choosing the shortcut.

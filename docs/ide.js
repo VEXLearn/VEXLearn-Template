@@ -1,7 +1,8 @@
+import { renderSource, syncScroll } from './editor.js';
 import { plan, poseAt } from './route.js?v=4';
-import { field, format } from './field.js?v=5';
-import { cameraView } from './camera.js?v=4';
-import { drivetrain, practiceField, startPose } from './physics.js?v=2';
+import { field, format } from './field.js?v=6';
+import { cameraView } from './camera.js?v=5';
+import { drivetrain, practiceField, startPose } from './physics.js?v=3';
 import { robotSetup } from './robot.js';
 
 const scene = cameraView();
@@ -59,6 +60,14 @@ const examples = {
     field: 'open', source: 'turn(90, 6);\ndouble reading = Inertial.heading();',
     task: 'Run the turn. Under Drivetrain and sensors, change Turn Kd from 1 to 5. Compare overshoot, final heading and time.'
   },
+  distance: {
+    field: 'open', source: 'move(100, 0, 8);\ndouble degrees = LeftMotor_group.position(deg);',
+    task: 'Run once, then change Move Kp to 0.03. Compare final Y and time. Leave the turn gains alone.'
+  },
+  coasting: {
+    field: 'open', source: 'move(50, 0, 6, 3, false);\nturn(90, 5);\nmove(30, 0, 5);',
+    task: 'Change false to true. How does braking before the turn change the endpoint?'
+  },
   traction: {
     field: 'open', source: 'move(100, 0, 8);\ndouble rotation = LeftMotor_group.position(deg);',
     task: 'Predict the stopping point. Compare foam tile and carpet at 8 V, then reduce the limit to 4 V. Keep the start fixed.'
@@ -76,9 +85,9 @@ const examples = {
 };
 const readings = {
   free: 0, speed: 1, driver: 3, first: 4, turns: 4, angle: 4, loop: 4,
-  tuning: 5, sensor: 6, traction: 6, reverse: 7, push: 7, gates: 7
+  distance: 8, coasting: 9, tuning: 5, sensor: 6, traction: 6, reverse: 7, push: 7, gates: 7
 };
-const lessonNumbers = ['1.1', '1.2', '1.3', '2.1', '2.2', '3.1', '3.2', '3.3'];
+const lessonNumbers = ['1.1', '1.2', '1.3', '2.1', '2.2', '3.1', '3.2', '3.3', '3.1b', '4.1'];
 
 const defaults = feedback.textContent;
 let steps = [], index = 0, elapsed = 0, frame = 0, lastTime = 0, draw;
@@ -124,7 +133,7 @@ function openExample(name, restore = false) {
     else input.value = input.defaultValue ?? (input === surface ? 'tile' : '600');
   }
   beam.checked = draft?.beam ?? item.beam ?? false;
-  get('drivetrain').open = current === 'tuning';
+  get('drivetrain').open = current === 'tuning' || current === 'distance';
   const lesson = readings[current];
   get('reading').href = 'lesson-' + lesson + '.html';
   get('reading').textContent = current === 'free' ? 'Start with the template' : 'Lesson ' + lessonNumbers[lesson];
@@ -133,35 +142,6 @@ function openExample(name, restore = false) {
   renderSource();
   reset();
   if (restore) remember();
-}
-
-function syncScroll() {
-  ink.scrollTop = lines.scrollTop = source.scrollTop;
-  ink.scrollLeft = source.scrollLeft;
-}
-
-function renderSource() {
-  lines.replaceChildren();
-  ink.replaceChildren();
-  const text = source.value;
-  const count = text.split('\n').length;
-  for (let i = 1; i <= count; i++) {
-    const number = document.createElement('span');
-    number.textContent = i;
-    lines.append(number);
-  }
-  const color = /(?<comment>\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(?<word>\b(?:int|double|bool|void|true|false|for|if|else|while|msec|sec)\b)|(?<call>\b\w+(?=\s*\())|(?<number>\b\d+(?:\.\d*)?)/g;
-  let start = 0;
-  for (const match of text.matchAll(color)) {
-    const token = document.createElement('span');
-    token.className = Object.keys(match.groups).find(key => match.groups[key]);
-    token.textContent = match[0];
-    ink.append(text.slice(start, match.index), token);
-    start = match.index + match[0].length;
-  }
-  ink.append(text.slice(start) + '\n');
-  source.classList.add('colored');
-  syncScroll();
 }
 
 function mark(line, error = false) {
@@ -441,4 +421,5 @@ robotSetup(robot => {
   scene.inspect();
   document.querySelector('.field-panel').scrollIntoView({ block:'center', behavior:'instant' });
 });
-openExample(params.get('example'));
+if (Object.hasOwn(examples,params.get('example'))) openExample(params.get('example'));
+else location.replace('studio.html');

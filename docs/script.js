@@ -1,20 +1,6 @@
 /* VEXLearn Guide - Shared JavaScript */
 
 // ========================
-// Progress Bar
-// ========================
-function initProgressBar() {
-  const bar = document.getElementById('progress-bar');
-  if (!bar) return;
-  window.addEventListener('scroll', () => {
-    const scrollTop = window.scrollY;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-    bar.style.width = pct + '%';
-  });
-}
-
-// ========================
 // Mobile Sidebar Toggle
 // ========================
 function initMobileNav() {
@@ -575,7 +561,6 @@ function initHighlight() {
 // Init All
 // ========================
 document.addEventListener('DOMContentLoaded', () => {
-  initProgressBar();
   initMobileNav();
   initActiveNav();
   initScrollSpy();
@@ -585,4 +570,21 @@ document.addEventListener('DOMContentLoaded', () => {
   initBackToTop();
   initPIDVisualizer();
   initHighlight();
+});
+
+document.querySelectorAll('.watch-guide [data-time]').forEach(link => {
+  link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const video = link.closest('.watch-guide').querySelector('video');
+    event.preventDefault();
+    const time = Number(link.dataset.time);
+    function seek() {
+      if (!video.seekable.length || video.seekable.end(video.seekable.length - 1) < time) return;
+      video.currentTime = time;
+      video.ontimeupdate = video.onprogress = video.oncanplay = null;
+    }
+    video.ontimeupdate = video.onprogress = video.oncanplay = seek;
+    seek();
+    video.play().catch(() => video.focus());
+  });
 });

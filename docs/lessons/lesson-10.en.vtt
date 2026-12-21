@@ -1,0 +1,51 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.950
+Two screens show different headings.
+Do you need to recalibrate?
+
+2
+00:00:06.000 --> 00:00:11.950
+Read usercontrol() in main.cpp.
+Two threads start before drive().
+
+3
+00:00:12.000 --> 00:00:17.950
+Find ControllerRender in display.cpp.
+It reads the inertial sensor.
+
+4
+00:00:18.000 --> 00:00:23.950
+The controller uses %.1f.
+It rounds to one decimal place.
+
+5
+00:00:24.000 --> 00:00:29.950
+The Brain menu uses %.0f.
+The same sample can look different.
+
+6
+00:00:30.000 --> 00:00:35.950
+Suppose the reading is 89.64 degrees.
+Write both displays before continuing.
+
+7
+00:00:36.000 --> 00:00:41.950
+The controller shows 89.6.
+The Brain shows 90. Both are rounded.
+
+8
+00:00:42.000 --> 00:00:47.950
+Try 89.96 degrees.
+Can both displays hide a small error?
+
+9
+00:00:48.000 --> 00:00:53.950
+Store one sample before printing twice.
+Different threads may read at different times.
+
+10
+00:00:54.000 --> 00:00:59.950
+Test the unrounded value in code.
+Choose the number of digits for the driver.

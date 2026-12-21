@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="The controller shows 89.6° while the Brain shows 90°. Can both displays be right? Trace a reading from the inertial sensor to the driver.">
+  <link rel="canonical" href="https://vexlearn.github.io/VEXLearn-Template/lesson-10.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Diagnose a heading on two screens | VEX V5 C++ lesson 4.2 | VEXLearn">
+  <meta property="og:description" content="The controller shows 89.6° while the Brain shows 90°. Can both displays be right? Trace a reading from the inertial sensor to the driver.">
+  <meta property="og:url" content="https://vexlearn.github.io/VEXLearn-Template/lesson-10.html">
+  <meta property="og:image" content="https://vexlearn.github.io/VEXLearn-Template/images/vexlearn-icon.png">
+  <title>Diagnose a heading on two screens | VEX V5 C++ lesson 4.2 | VEXLearn</title>
+  <link rel="icon" href="images/vexlearn-icon.png">
+  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="foundations.css?v=2">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Main navigation">
+      <a class="nav-logo" href="index.html" aria-label="VEXLearn home">
+        <img class="site-mark" src="images/vexlearn-icon.png" width="44" height="25" alt="">
+        <span class="nav-brand">VEXLearn</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="curriculum.html" aria-current="location">Course</a></li>
+        <li><a href="studio.html"><span class="nav-detail">Robot&nbsp;</span>IDE</a></li>
+        <li><a href="web-cad.html"><span class="nav-detail">Web&nbsp;</span>CAD</a></li>
+        <li><a href="reader.html"><span class="nav-detail">Read&nbsp;</span>PDF</a></li>
+        <li><a href="guides.html">Guides</a></li>
+        <li><a href="setup.html">Setup</a></li>
+      </ul>
+      <button class="nav-hamburger" type="button" aria-controls="guide-sidebar" aria-expanded="false" hidden>Contents</button>
+      <a class="nav-github" href="https://github.com/VEXLearn/VEXLearn-Template">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="guide-sidebar" aria-label="Page contents">
+      <div class="toc-title">Foundations</div>
+      <ul class="toc-list">
+        <li><a href="curriculum.html#progress">Course progress</a></li>
+        <li><a href="curriculum.html#part-1">Module 1. Read the template</a></li>
+        <li class="toc-sub"><a href="lesson-0.html">1.1 Open the template</a></li>
+        <li class="toc-sub"><a href="lesson-1.html">1.2 Variables and limits</a></li>
+        <li class="toc-sub"><a href="lesson-2.html">1.3 Find a function</a></li>
+        <li><a href="curriculum.html#part-2">Module 2. Program the drivetrain</a></li>
+        <li class="toc-sub"><a href="lesson-3.html">2.1 Joystick input</a></li>
+        <li class="toc-sub"><a href="lesson-4.html">2.2 Absolute headings</a></li>
+        <li><a href="curriculum.html#part-3">Module 3. Test your own route</a></li>
+        <li class="toc-sub"><a href="lesson-5.html">3.1 Tune a turn</a></li>
+        <li class="toc-sub"><a href="lesson-8.html">3.1b Tune a straight move</a></li>
+        <li class="toc-sub"><a href="lesson-6.html">3.2 Test reliability</a></li>
+        <li class="toc-sub"><a href="lesson-7.html">3.3 Autonomous project</a></li>
+        <li><a href="curriculum.html#part-4">Module 4. Refine and diagnose</a></li>
+        <li class="toc-sub"><a href="lesson-9.html">4.1 Coasting exits</a></li>
+        <li class="toc-sub"><a href="#overview" class="current-lesson" aria-current="page">4.2 Screen diagnostics</a></li>
+        <li class="toc-divider" aria-hidden="true"></li>
+        <li><a href="#video">Video chapters</a></li>
+        <li><a href="#worked">Worked example</a></li>
+        <li><a href="#practice">Practice problems</a></li>
+        <li><a href="#lab">Lab</a></li>
+      </ul>
+    </aside>
+
+    <main class="content foundations" id="main-content" tabindex="-1">
+      <nav class="book-nav" aria-label="Lessons" id="overview">
+        <a href="lesson-9.html">&#8592; Lesson 4.1</a>
+        <a href="curriculum.html#part-4">Module 4</a>
+        <a href="curriculum.html#progress">Review Foundations &#8594;</a>
+      </nav>
+      <p class="chapter">Foundations lesson 4.2</p>
+      <h1>Diagnose a heading on two screens</h1>
+      <p>The controller shows 89.6° while the Brain shows 90°. Can both displays be right? Trace a reading from the inertial sensor to the driver.</p>
+      <section class="watch-guide" id="video" aria-labelledby="segments">
+        <video controls playsinline preload="metadata" src="lessons/lesson-10.mp4" aria-label="Diagnose a heading on two screens">
+          <track kind="captions" srclang="en" label="English" src="lessons/lesson-10.en.vtt">
+          <track kind="captions" srclang="es" label="Español" src="lessons/lesson-10.es.vtt">
+        </video>
+        <div>
+          <h2 id="segments">Video chapters</h2>
+          <ol>
+            <li><a href="lessons/lesson-10.mp4#t=0" data-time="0"><time datetime="PT0S">0:00</time><span>Find the threads</span></a></li>
+            <li><a href="lessons/lesson-10.mp4#t=12" data-time="12"><time datetime="PT12S">0:12</time><span>Read the format</span></a></li>
+            <li><a href="lessons/lesson-10.mp4#t=24" data-time="24"><time datetime="PT24S">0:24</time><span>Round a sample</span></a></li>
+            <li><a href="lessons/lesson-10.mp4#t=36" data-time="36"><time datetime="PT36S">0:36</time><span>Test a boundary</span></a></li>
+            <li><a href="lessons/lesson-10.mp4#t=48" data-time="48"><time datetime="PT48S">0:48</time><span>Share a reading</span></a></li>
+          </ol>
+          <p class="course-note">Silent with English and Spanish captions.</p>
+        </div>
+      </section>
+      <h2 id="worked">Trace the two displays</h2>
+      <p>In <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/main.cpp#L40-L45">usercontrol</a>, two threads start before <code>drive()</code>. One updates the Brain and one updates the controller. Find <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/display.cpp#L31">the controller heading</a> and <a href="https://github.com/VEXLearn/VEXLearn-Template/blob/V1.0.0/template/src/display.cpp#L84">the Brain menu heading</a>. Compare the number after the decimal point in each format string.</p>
+      <pre tabindex="0"><code>double h = Inertial.heading();
+printf("Controller: %.1f deg\n", h);
+printf("Brain: %.0f deg\n", h);</code></pre>
+      <p>Both calls use the same saved reading. The first prints one decimal place and the second prints none. Neither changes <code>h</code>. For a 90° target, 89.64° leaves 0.36° even when one display reads 90°.</p>
+      <p><a href="studio.html?demo=screen">Run the C++ formatting experiment</a>. Input supplies two samples instead of a moving robot. Predict both lines for each reading. Add 90.04 on a third line and run again.</p>
+      <p>On hardware the two threads can also read at different times. To distinguish timing from rounding, log one sample with its timestamp and print that value twice in the same routine. Compare the displays again while the robot is stationary.</p>
+      <h2 id="practice">Check your understanding</h2>
+      <div class="checklist-progress" aria-label="Lesson 4.2 problems">
+        <div class="checklist-progress-bar"><div class="checklist-progress-fill"></div></div>
+        <div class="checklist-progress-text">0 of 3 done</div>
+      </div>
+      <ul class="checklist problems" data-storage-key="vexlearn-practice-10-v1">
+        <li data-check-id="q1">
+          <div><strong>1. Round one value</strong>
+            <p>What will the two formats show for 89.96°?</p>
+            <details class="answer"><summary>Check your answer</summary><p>90.0° and 90°. Neither tells you whether the robot is short of the target.</p></details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 1 solved"> Solved</label>
+        </li>
+        <li data-check-id="q2">
+          <div><strong>2. Check a tolerance</strong>
+            <p>The tolerance is 0.02°. Does 90.04° pass for a target of 90°?</p>
+            <details class="answer"><summary>Check your answer</summary><p>No. The absolute error is 0.04° even though both displays round to the target.</p></details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 2 solved"> Solved</label>
+        </li>
+        <li data-check-id="q3">
+          <div><strong>3. Separate two effects</strong>
+            <p>Why might two identical format strings still disagree?</p>
+            <details class="answer"><summary>Check your answer</summary><p>The threads can sample at different times. A moving robot can change heading between reads.</p></details>
+          </div>
+          <label><input type="checkbox" aria-label="Problem 3 solved"> Solved</label>
+        </li>
+      </ul>
+      <h2 id="lab">Try it on your route</h2>
+      <p>Choose one sensor from your project. Design a log with time, target, raw reading, displayed reading and a pass or fail decision. Test values on both sides of the tolerance. Use the unrounded error in the decision.</p>
+      <ul class="checklist lesson-done" data-storage-key="vexlearn-advanced-v1">
+        <li data-check-id="lesson-10"><label><input type="checkbox"> Lesson 4.2 complete</label></li>
+      </ul>
+      <nav class="book-nav bottom" aria-label="Continue">
+        <a href="curriculum.html#complete-10">View course progress</a>
+        <a href="curriculum.html#progress">Review Foundations &#8594;</a>
+      </nav>
+    </main>
+  </div>
+  <script src="script.js?v=7" defer></script>
+</body>
+</html>

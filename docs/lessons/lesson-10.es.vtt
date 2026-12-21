@@ -1,0 +1,51 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.950
+Dos pantallas muestran rumbos distintos.
+¿Hace falta calibrar otra vez?
+
+2
+00:00:06.000 --> 00:00:11.950
+Lee usercontrol() en main.cpp.
+Dos hilos empiezan antes de drive().
+
+3
+00:00:12.000 --> 00:00:17.950
+Busca ControllerRender en display.cpp.
+Lee el sensor inercial.
+
+4
+00:00:18.000 --> 00:00:23.950
+El mando usa %.1f.
+Redondea a un decimal.
+
+5
+00:00:24.000 --> 00:00:29.950
+El menú del Brain usa %.0f.
+La misma lectura puede verse distinta.
+
+6
+00:00:30.000 --> 00:00:35.950
+Imagina una lectura de 89.64 grados.
+Predice ambas pantallas.
+
+7
+00:00:36.000 --> 00:00:41.950
+El mando muestra 89.6.
+El Brain muestra 90. Ambos redondean.
+
+8
+00:00:42.000 --> 00:00:47.950
+Prueba con 89.96 grados.
+¿Pueden ambos ocultar un error pequeño?
+
+9
+00:00:48.000 --> 00:00:53.950
+Guarda una muestra e imprímela dos veces.
+Los hilos pueden leer en instantes distintos.
+
+10
+00:00:54.000 --> 00:00:59.950
+Evalúa el valor sin redondear en el código.
+Elige los decimales que verá el piloto.
